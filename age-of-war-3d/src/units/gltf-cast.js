@@ -613,6 +613,7 @@ export function QuatUnitMesh(entity, role, templates) {
     }
     mesh.updateMatrixWorld(true);
     const trest = o.rotation[axis];
+    const srest = shin ? shin.rotation[axis] : 0;
     // Foot travel vector in the foot's parent frame. Matrix-derived, never
     // quaternion-derived: mirrored limb frames make quaternion inverses
     // garbage. Gain-calibrated so STEP meters land in world X.
@@ -632,8 +633,8 @@ export function QuatUnitMesh(entity, role, templates) {
     const ankW = new THREE.Vector3();
     foot.getWorldPosition(ankW);
     const legLen = Math.max(0.3, hipW.distanceTo(ankW));
-    const leg = { thigh: o, shin: shin || null, tax: axis, tsign: sign, trest,
-      foot, fdir, fgain, fprest: fp0, legLen,
+    const leg = { thigh: o, shin: shin || null, tax: axis, tsign: sign, trest, srest,
+      foot, fdir, fgain, fprest: fp0, legLen, fb: fb || null,
       off: (side === 'R' ? Math.PI : 0) + (fb === 'back' ? Math.PI : 0) };
     legs.push(leg);
   });
@@ -641,6 +642,8 @@ export function QuatUnitMesh(entity, role, templates) {
   // STEP serves every role: stance travel matches ground speed.
   const STEP = 0.28;
   const BOB = 0.045;
+  const FLEX = 0.5;
+  const LIFT = 0.06;
   let walkBlend = 0;
 
   let riderHolder = null;
@@ -762,16 +765,30 @@ export function QuatUnitMesh(entity, role, templates) {
   if (legs.length) {
     if (!tpl.walkNoLegs) {
       const src = tpl.clips.get(tpl.spec.walk);
-      const legNames = new Set();
+      // Strip the whole leg assembly, not just the posed bones. Flat rigs
+      // parent feet outside the leg chain, so any authored track on an
+      // assembly ancestor (Bone, Body_1, Body, BackLeg, root, Armature...)
+      // moves the ankle without the foot (or the reverse) and the joint
+      // visibly separates mid-stride. Upper-body branches are never leg
+      // ancestors, so arms/torso/head keep their authored life (tail bases
+      // go static; tail segments keep swaying).
+      const stripNames = new Set();
       for (const leg of legs) {
-        legNames.add(leg.thigh.name);
-        if (leg.shin) legNames.add(leg.shin.name);
-        legNames.add(leg.foot.name);
+        for (const b of [leg.thigh, leg.shin, leg.foot]) {
+          if (b) stripNames.add(b.name);
+        }
+        let p = leg.thigh.parent;
+        let guard = 0;
+        while (p && guard++ < 32) {
+          if (p.name) stripNames.add(p.name);
+          if (p === mesh) break;
+          p = p.parent;
+        }
       }
       const central = /^(body|root|hips|torso|pelvis)$/i;
       const tracks = src ? src.tracks.filter((tr) => {
         const [node, prop] = tr.name.split('.');
-        if (legNames.has(node)) return false;
+        if (stripNames.has(node)) return false;
         if (prop === 'position' && central.test(node)) return false;
         return true;
       }) : [];
@@ -824,6 +841,16 @@ export function QuatUnitMesh(entity, role, templates) {
           leg.foot.position.copy(leg.fprest).addScaledVector(leg.fdir, (STEP * s) / leg.fgain);
           const bend = (STEP / leg.legLen) * s;
           leg.thigh.rotation[leg.tax] = leg.trest + leg.tsign * bend;
+          // Knee flexion, same clock as the stride: fold the heel during
+          // swing (foot off ground), extend at plant. Hind legs and biped
+          // knees fold back, foreleg carpi fold forward; flip the fb test
+          // if a rig reads inverted on video.
+          if (leg.shin) {
+            const swing = (f01 < 0.6 ? 0 : Math.sin(Math.PI * (f01 - 0.6) / 0.4)) * walkBlend;
+            const dir = leg.fb === 'front' ? 1 : -1;
+            leg.shin.rotation[leg.tax] = leg.srest + dir * leg.tsign * FLEX * swing;
+            leg.foot.position.y += LIFT * swing;
+          }
         }
         mesh.position.y = BOB * Math.abs(Math.sin(e.walkPhase)) * walkBlend;
       } else {
