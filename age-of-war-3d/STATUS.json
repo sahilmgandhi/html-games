@@ -129,7 +129,8 @@
     "turret art 2026-09-14 (rippling side pennon on every rig; tests/turret-art.test.js)",
     "env art 2026-09-14 (mesa talus, tree under-skirts, lane edges, denser scatter; tests/env-art.test.js)",
     "walk-strip fixed 2026-09-15 (unstored shin dropped LowerLeg tracks from Walk_nolegs, mixer fought stride solver out of phase = jelly/inverted legs; one-line store in units/gltf-cast.js + tests/walk-strip.test.js; tight walk video coherent, 735 green)",
-    "walk-assembly fixed 2026-09-15 (flat rigs parent feet outside the leg chain: authored tracks on assembly ancestors parted ankle from knee up to 0.5m; strip walks full leg ancestry, upper branches keep authored life; frozen shins got procedural knee flexion + foot lift in swing, same stride clock; tests/shin-flex.test.js; 745 green)"
+    "walk-assembly fixed 2026-09-15 (flat rigs parent feet outside the leg chain: authored tracks on assembly ancestors parted ankle from knee up to 0.5m; strip walks full leg ancestry, upper branches keep authored life; frozen shins got procedural knee flexion + foot lift in swing, same stride clock; tests/shin-flex.test.js; 745 green)",
+    "walk-hinge fixed 2026-09-16 (fold hinge calibrated per side like the thigh probe: assuming it parallels the thigh hinge folded mirrored legs inverted, one side each role; FLEX 0.5->0.9 to match authored shin mobility with parity test; gallery parade coherent; 747 green)"
   ],
   "graphics_upgrades": {
     "ground": "8720c45: instanced pebbles/tufts (per-age tints) + lane-wear decal, analytic height seating",

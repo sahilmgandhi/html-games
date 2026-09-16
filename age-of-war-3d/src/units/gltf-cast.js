@@ -570,6 +570,55 @@ export function QuatUnitMesh(entity, role, templates) {
   // mesh.position so they follow for free.
   const hindOnly = role === 'dino'; // raptor arms stay out
   const legs = [];
+  // Distal calf vert for fold-hinge calibration: lowest world position
+  // among verts dominated by the shin bone. One-time build cost per leg.
+  const _cv = new THREE.Vector3();
+  const distalShinVert = (shinBone) => {
+    let spot = null;
+    mesh.traverse((mm) => {
+      if (!mm.isSkinnedMesh) return;
+      const k = mm.skeleton.bones.indexOf(shinBone);
+      if (k < 0) return;
+      const si = mm.geometry.attributes.skinIndex;
+      const sw = mm.geometry.attributes.skinWeight;
+      const pos = mm.geometry.attributes.position;
+      for (let i = 0; i < si.count; i++) {
+        let bk = -1, bw = 0;
+        for (let j = 0; j < 4; j++) {
+          const wj = sw.getComponent(i, j);
+          if (wj > bw) { bw = wj; bk = si.getComponent(i, j); }
+        }
+        if (bk !== k || bw <= 0.6) continue;
+        _cv.fromBufferAttribute(pos, i).applyMatrix4(mm.matrixWorld);
+        if (!spot || _cv.y < spot.y) spot = { mesh: mm, i, y: _cv.y };
+      }
+    });
+    return spot;
+  };
+  // Skinned world position of a calf vert (full bone-weight blend).
+  const _cw = new THREE.Vector3();
+  const _cm = new THREE.Matrix4();
+  const calfWorld = (spot, out) => {
+    const e = spot.mesh;
+    _cw.fromBufferAttribute(e.geometry.attributes.position, spot.i);
+    const si = e.geometry.attributes.skinIndex;
+    const sw = e.geometry.attributes.skinWeight;
+    const sk = e.skeleton;
+    out.set(0, 0, 0);
+    const t = new THREE.Vector3();
+    for (let j = 0; j < 4; j++) {
+      const bj = si.getComponent(spot.i, j);
+      const wj = sw.getComponent(spot.i, j);
+      if (wj <= 0) continue;
+      const bone = sk.bones[bj];
+      if (!bone) continue;
+      _cm.copy(bone.matrixWorld).multiply(sk.boneInverses[bj]);
+      t.copy(_cw).applyMatrix4(e.bindMatrix).applyMatrix4(_cm);
+      out.addScaledVector(t, wj);
+    }
+    out.applyMatrix4(e.bindMatrixInverse).applyMatrix4(e.matrixWorld);
+    return out;
+  };
   mesh.updateMatrixWorld(true);
   body.traverse((o) => {
     if (!(o.isBone && /(upleg|upperleg|thigh)/i.test(o.name) && !/end/i.test(o.name))) return;
@@ -613,7 +662,35 @@ export function QuatUnitMesh(entity, role, templates) {
     }
     mesh.updateMatrixWorld(true);
     const trest = o.rotation[axis];
-    const srest = shin ? shin.rotation[axis] : 0;
+    // Fold hinge: perturb each shin-local axis, keep the (axis, sign) that
+    // carries the calf-end backward (hind/biped heel trails) or forward
+    // (foreleg carpus). Calibrated per side like the thigh probe: assuming
+    // the hinge parallels the thigh hinge folds mirrored legs inverted.
+    let sax = axis;
+    let ssign = (fb === 'front' ? 1 : -1) * sign;
+    const calfSpot = shin ? distalShinVert(shin) : null;
+    if (shin && calfSpot) {
+      const want = fb === 'front' ? 1 : -1;
+      const d0 = new THREE.Vector3();
+      const d1 = new THREE.Vector3();
+      calfWorld(calfSpot, d0);
+      let best = 1e-4;
+      for (const ax of ['x', 'y', 'z']) {
+        const save = shin.rotation[ax];
+        shin.rotation[ax] = save + 0.25;
+        mesh.updateMatrixWorld(true);
+        calfWorld(calfSpot, d1);
+        shin.rotation[ax] = save;
+        const score = Math.abs(d1.x - d0.x) - Math.abs(d1.z - d0.z);
+        if (score > best) {
+          best = score;
+          sax = ax;
+          ssign = ((d1.x - d0.x) * want > 0) ? 1 : -1;
+        }
+      }
+      mesh.updateMatrixWorld(true);
+    }
+    const srest = shin ? shin.rotation[sax] : 0;
     // Foot travel vector in the foot's parent frame. Matrix-derived, never
     // quaternion-derived: mirrored limb frames make quaternion inverses
     // garbage. Gain-calibrated so STEP meters land in world X.
@@ -633,8 +710,8 @@ export function QuatUnitMesh(entity, role, templates) {
     const ankW = new THREE.Vector3();
     foot.getWorldPosition(ankW);
     const legLen = Math.max(0.3, hipW.distanceTo(ankW));
-    const leg = { thigh: o, shin: shin || null, tax: axis, tsign: sign, trest, srest,
-      foot, fdir, fgain, fprest: fp0, legLen, fb: fb || null,
+    const leg = { thigh: o, shin: shin || null, tax: axis, tsign: sign, trest, srest, sax, ssign,
+      foot, fdir, fgain, fprest: fp0, legLen,
       off: (side === 'R' ? Math.PI : 0) + (fb === 'back' ? Math.PI : 0) };
     legs.push(leg);
   });
@@ -642,7 +719,7 @@ export function QuatUnitMesh(entity, role, templates) {
   // STEP serves every role: stance travel matches ground speed.
   const STEP = 0.28;
   const BOB = 0.045;
-  const FLEX = 0.5;
+  const FLEX = 0.9;
   const LIFT = 0.06;
   let walkBlend = 0;
 
@@ -842,13 +919,11 @@ export function QuatUnitMesh(entity, role, templates) {
           const bend = (STEP / leg.legLen) * s;
           leg.thigh.rotation[leg.tax] = leg.trest + leg.tsign * bend;
           // Knee flexion, same clock as the stride: fold the heel during
-          // swing (foot off ground), extend at plant. Hind legs and biped
-          // knees fold back, foreleg carpi fold forward; flip the fb test
-          // if a rig reads inverted on video.
+          // swing (foot off ground), extend at plant. Hinge (axis, sign)
+          // is calibrated per side above; the fb rule of thumb lives there.
           if (leg.shin) {
             const swing = (f01 < 0.6 ? 0 : Math.sin(Math.PI * (f01 - 0.6) / 0.4)) * walkBlend;
-            const dir = leg.fb === 'front' ? 1 : -1;
-            leg.shin.rotation[leg.tax] = leg.srest + dir * leg.tsign * FLEX * swing;
+            leg.shin.rotation[leg.sax] = leg.srest + leg.ssign * FLEX * swing;
             leg.foot.position.y += LIFT * swing;
           }
         }
