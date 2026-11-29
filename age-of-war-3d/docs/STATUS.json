@@ -46,6 +46,26 @@
       "verdict": "matched 8s fresh shots; camera framing variance is pre-existing camera behavior"
     }
   },
+  "visual_baseline": {
+    "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
+    "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
+    "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
+    "scores": { "silhouette": 5, "materials": 3, "lighting": 3, "animation": 5, "effects": 4, "composition": 5, "photoreal": 4 },
+    "by_age_photoreal": { "stone": 4, "castle": 3, "renaissance": 4, "modern": 3, "future": 4 },
+    "findings": [
+      "Modern: weakest battle readability; infantry and terrain merge into dark overcast lighting.",
+      "Castle: intentional moonlit mood, but mid-field combat is darker than the reference.",
+      "All ages: large, flat low-poly surfaces keep materials and photorealism well below the 8.5 target."
+    ]
+  },
+  "visual_iteration": {
+    "modern_fill": {
+      "hemi_intensity": 1.0,
+      "rim_intensity": 0.95,
+      "captures": ["shots/phase1/modern-fill.png", "shots/phase1/modern-close.png", "shots/phase1/modern-side.png"],
+      "result": "Strict captures: 0 errors, 60–61 fps. Modern lighting/readability improved modestly (2→3/10) without flattening the overcast palette; dark terrain and tank shadows remain."
+    }
+  },
   "completed_ages": {
     "castle": {
       "commits": [
