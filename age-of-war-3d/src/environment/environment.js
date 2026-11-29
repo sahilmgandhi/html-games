@@ -44,8 +44,9 @@ function araucaria(rng) {
   const tiers = 3 + Math.floor(rng() * 2);
   for (let i = 0; i < tiers; i++) {
     const r = (1.7 - i * 0.32) * (0.9 + rng() * 0.2);
+    const tierSeed = h * 10 + i;
     const tierGeo = new THREE.ConeGeometry(r, 1.1, 9);
-    jitterGeo(tierGeo, 0.06, 3, h * 10 + i);
+    jitterGeo(tierGeo, 0.06, 3, tierSeed);
     const cone = new THREE.Mesh(tierGeo,
       canopyTint(i === 0 ? PINE_DK : (i % 2 ? PINE : PINE_DK), rng));
     cone.position.y = h * 0.55 + i * 0.85;
