@@ -196,8 +196,12 @@ export function createTerrain(scene, ageIndex = 0) {
     // near edge (world z up to +28); the lane (world z = 0) sits at localY 6.
     const groundGeo = new THREE.PlaneGeometry(56, 44, 96, 64);
     displaceGround(groundGeo, 1000 + age, 6);
+    const groundTexture = makeGroundTexture(cfg.groundColor, 2000 + age);
+    // Reuse its seeded grain as shallow relief without a second texture.
     const groundMat = new THREE.MeshStandardMaterial({
-      map: makeGroundTexture(cfg.groundColor, 2000 + age),
+      map: groundTexture,
+      bumpMap: groundTexture,
+      bumpScale: 0.025,
       roughness: 0.96,
       metalness: 0.0,
     });

@@ -64,6 +64,17 @@
       "rim_intensity": 0.95,
       "captures": ["shots/phase1/modern-fill.png", "shots/phase1/modern-close.png", "shots/phase1/modern-side.png"],
       "result": "Strict captures: 0 errors, 60–61 fps. Modern lighting/readability improved modestly (2→3/10) without flattening the overcast palette; dark terrain and tank shadows remain."
+    },
+    "terrain_bump": {
+      "bump_scale": 0.025,
+      "captures": [
+        "shots/phase1/ground-bump-stone-close.png",
+        "shots/phase1/ground-bump-castle-close.png",
+        "shots/phase1/ground-bump-renaissance-close.png",
+        "shots/phase1/ground-bump-modern-close.png",
+        "shots/phase1/ground-bump-future-close.png"
+      ],
+      "result": "All five strict close captures: 0 errors, 60–61 fps. The seeded dirt map now adds shallow relief across ages; materials remain 3/10 and photorealism 4/10."
     }
   },
   "completed_ages": {
