@@ -434,7 +434,7 @@ const HAND_PROPS = {
   collartrim: { bone: 'Head_M', name: 'collartrim', make: buildCollarTrim },
 };
 
-function playAction(holder, name) {
+function playAction(holder, name, once = false) {
   const { mixer, actions } = holder;
   let action = actions.get(name);
   if (!action) {
@@ -445,6 +445,8 @@ function playAction(holder, name) {
   }
   if (holder.current !== action) {
     if (holder.current) holder.current.fadeOut(0.12);
+    action.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity);
+    action.clampWhenFinished = once;
     action.reset().fadeIn(0.12).play();
     holder.current = action;
     holder.currentName = name;
@@ -894,14 +896,17 @@ export function QuatUnitMesh(entity, role, templates) {
       else if (attacking) want = tpl.spec.attack;
       else if (moving) want = tpl.spec.walk;
       if (want !== currentClip || (attacking && !wasAttacking)) {
-        playAction(holder, want === tpl.spec.walk ? walkPlay : want);
+        const attackOnce = attacking && want !== tpl.spec.walk && want !== tpl.spec.idle;
+        playAction(holder, want === tpl.spec.walk ? walkPlay : want, attackOnce);
         currentClip = want;
       }
       if (attacking && !wasAttacking) fireFx();
       wasAttacking = attacking;
       if (riderHolder) {
         const rwant = dying ? 'Death' : (attacking ? riderAttack : 'Idle');
-        if (rwant !== riderHolder.currentName) playAction(riderHolder, rwant);
+        if (rwant !== riderHolder.currentName) {
+          playAction(riderHolder, rwant, attacking && rwant !== 'Idle');
+        }
       }
       holder.mixer.update(dt);
       if (riderHolder) riderHolder.mixer.update(dt);
