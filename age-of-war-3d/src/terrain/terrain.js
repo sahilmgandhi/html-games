@@ -6,7 +6,26 @@ import { CONFIG } from '../simulation/config.js';
 import { mulberry32 } from '../simulation/rng.js';
 import { glowSprite } from '../core/pbr.js';
 
-function makeGroundTexture(baseColor, seed) {
+const GROUND_WIDTH = 56;
+const GROUND_DEPTH = 44;
+const GROUND_REPEAT_X = 8;
+const GROUND_REPEAT_Y = 6;
+const LANE_WIDTH = 48;
+const LANE_DEPTH = 4.6;
+
+// Per-age surface accents keep the shared texture recipe from making every
+// battlefield read as the same dry soil. Counts are deliberately sparse:
+// the texture supplies close-up detail, while the displaced mesh below
+// supplies broad variation without another texture or draw call.
+const SURFACE_DETAILS = [
+  { tufts: 900, tuft: ['#7a7c3a', '#5a5e28'], stones: 200, cracks: 260 },
+  { tufts: 620, tuft: ['#4f7d3a', '#365c2c'], stones: 230, cracks: 220 },
+  { tufts: 520, tuft: ['#718044', '#555e32'], stones: 190, cracks: 240 },
+  { tufts: 180, tuft: ['#5a5a34', '#3f4430'], stones: 260, cracks: 310 },
+  { tufts: 100, tuft: ['#3f6b6e', '#2f5158'], stones: 220, cracks: 200 },
+];
+
+function makeGroundTexture(baseColor, seed, detail) {
   const rng = mulberry32(seed);
   const S = 1024;
   const c = document.createElement('canvas');
@@ -15,6 +34,21 @@ function makeGroundTexture(baseColor, seed) {
   const g = c.getContext('2d');
   g.fillStyle = baseColor;
   g.fillRect(0, 0, S, S);
+
+  // Broad soil variation: soft irregular patches that break up the texture
+  // tile without introducing a second sampled map.
+  for (let i = 0; i < 70; i++) {
+    const x = rng() * S;
+    const y = rng() * S;
+    const r = 35 + rng() * 95;
+    const light = rng() < 0.5;
+    const grad = g.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, light ? 'rgba(255,235,190,0.10)' : 'rgba(18,14,10,0.13)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
   // Dry mottling: thousands of low-alpha splotches.
   for (let i = 0; i < 5200; i++) {
     const r = 1 + rng() * 5;
@@ -31,7 +65,7 @@ function makeGroundTexture(baseColor, seed) {
     g.fillRect(rng() * S, rng() * S, 1.5, 1.5);
   }
   // Cracks: short dark craggy streaks for a grittier read.
-  for (let i = 0; i < 260; i++) {
+  for (let i = 0; i < detail.cracks; i++) {
     g.strokeStyle = 'rgba(10,8,5,0.28)';
     g.lineWidth = 1 + rng() * 1.5;
     let x = rng() * S;
@@ -46,9 +80,10 @@ function makeGroundTexture(baseColor, seed) {
     }
     g.stroke();
   }
-  // Grass tufts (dry savanna flecks).
-  for (let i = 0; i < 900; i++) {
-    g.strokeStyle = rng() < 0.5 ? 'rgba(122,124,58,0.55)' : 'rgba(90,94,40,0.55)';
+  // Sparse vegetation flecks appropriate to the age.
+  for (let i = 0; i < detail.tufts; i++) {
+    g.strokeStyle = rng() < 0.5 ? detail.tuft[0] : detail.tuft[1];
+    g.globalAlpha = 0.55;
     g.lineWidth = 1.5;
     const x = rng() * S;
     const y = rng() * S;
@@ -57,8 +92,9 @@ function makeGroundTexture(baseColor, seed) {
     g.lineTo(x + (rng() - 0.5) * 6, y - 3 - rng() * 5);
     g.stroke();
   }
+  g.globalAlpha = 1;
   // Scattered stones, kept darker than the soil so they read as pebbles.
-  for (let i = 0; i < 200; i++) {
+  for (let i = 0; i < detail.stones; i++) {
     const r = 0.8 + rng() * 2;
     const shade = 52 + Math.floor(rng() * 42);
     g.fillStyle = `rgb(${shade},${shade - 8},${shade - 18})`;
@@ -115,6 +151,29 @@ function displaceGround(geo, seed, laneLocalY) {
     pos.setZ(i, groundH(pos.getX(i), pos.getY(i), grid, laneLocalY));
   }
     geo.computeVertexNormals();
+}
+
+// Bake broad, smooth color variation into the existing ground vertices.
+// This gives the field macro-scale material depth without another texture,
+// draw call, or per-frame CPU work.
+function mottleGround(geo, seed) {
+  const rng = mulberry32(seed);
+  const phaseX = rng() * 6.28;
+  const phaseY = rng() * 6.28;
+  const phaseDiagonal = rng() * 6.28;
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const variation = 0.91
+      + Math.sin(x * 0.23 + phaseX) * Math.cos(y * 0.37 + phaseY) * 0.10
+      + Math.sin((x + y) * 0.73 + phaseDiagonal) * 0.045;
+    colors[i * 3] = variation;
+    colors[i * 3 + 1] = variation;
+    colors[i * 3 + 2] = variation;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
 // Trampled-center wear strip: soft-edged dark band down the lane middle.
@@ -191,12 +250,14 @@ export function createTerrain(scene, ageIndex = 0) {
     }
     owned = [];
     const cfg = CONFIG.AGES[age] || CONFIG.AGES[0];
+    const detail = SURFACE_DETAILS[age] || SURFACE_DETAILS[0];
 
     // Main ground slab. Wide enough that no camera preset sees past its
     // near edge (world z up to +28); the lane (world z = 0) sits at localY 6.
-    const groundGeo = new THREE.PlaneGeometry(56, 44, 96, 64);
+    const groundGeo = new THREE.PlaneGeometry(GROUND_WIDTH, GROUND_DEPTH, 96, 64);
     displaceGround(groundGeo, 1000 + age, 6);
-    const groundTexture = makeGroundTexture(cfg.groundColor, 2000 + age);
+    mottleGround(groundGeo, 4000 + age);
+    const groundTexture = makeGroundTexture(cfg.groundColor, 2000 + age, detail);
     // Reuse its seeded grain as shallow relief without a second texture.
     const groundMat = new THREE.MeshStandardMaterial({
       map: groundTexture,
@@ -204,8 +265,9 @@ export function createTerrain(scene, ageIndex = 0) {
       bumpScale: 0.025,
       roughness: 0.96,
       metalness: 0.0,
+      vertexColors: true,
     });
-    groundMat.map.repeat.set(8, 6);
+    groundMat.map.repeat.set(GROUND_REPEAT_X, GROUND_REPEAT_Y);
     const ground = new THREE.Mesh(groundGeo, groundMat);
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(12, 0, 6);
@@ -213,12 +275,19 @@ export function createTerrain(scene, ageIndex = 0) {
     group.add(ground);
     owned.push(ground);
 
-    // Packed-earth lane strip where units march. Flat color variants use
-    // multiplyScalar (linear-safe); offsetHSL would operate in linear space
-    // and shift perceptual lightness far more than intended.
-    const laneGeo = new THREE.PlaneGeometry(48, 4.6);
+    // Packed-earth lane reuses the ground texture at the same texel density.
+    const laneGeo = new THREE.PlaneGeometry(LANE_WIDTH, LANE_DEPTH);
+    const laneUv = laneGeo.attributes.uv;
+    for (let i = 0; i < laneUv.count; i++) {
+      laneUv.setXY(i, laneUv.getX(i) * LANE_WIDTH / GROUND_WIDTH,
+        laneUv.getY(i) * LANE_DEPTH / GROUND_DEPTH);
+    }
+    laneUv.needsUpdate = true;
     const laneMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(cfg.groundColor).multiplyScalar(1.35),
+      map: groundTexture,
+      bumpMap: groundTexture,
+      bumpScale: 0.02,
+      color: new THREE.Color(0xffffff).multiplyScalar(1.35),
       roughness: 1.0,
       metalness: 0.0,
       transparent: true,
@@ -230,6 +299,7 @@ export function createTerrain(scene, ageIndex = 0) {
     lane.rotation.x = -Math.PI / 2;
     lane.position.set(12, 0.06, 0);
     lane.receiveShadow = true;
+    lane.userData.detail = 'packed-lane';
     group.add(lane);
     owned.push(lane);
 
@@ -282,7 +352,7 @@ export function createTerrain(scene, ageIndex = 0) {
     // Far skirt to meet the horizon. Same painted texture so it reads as
     // continuous land; sits below the deepest ground dip (-0.14).
     const skirtMat = new THREE.MeshStandardMaterial({
-      map: makeGroundTexture(cfg.groundColor, 3000 + age),
+      map: makeGroundTexture(cfg.groundColor, 3000 + age, detail),
       color: new THREE.Color(0xffffff).multiplyScalar(0.8),
       roughness: 1,
     });

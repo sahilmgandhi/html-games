@@ -42,4 +42,59 @@ export default [
       terrain.dispose();
     },
   },
+  {
+    name: 'ground and lane share textured macro variation',
+    run(t) {
+      const scene = new THREE.Scene();
+      const terrain = createTerrain(scene, 0);
+      let ground = null;
+      let lane = null;
+      terrain.group.traverse((o) => {
+        if (!ground && o.isMesh && o.geometry?.attributes?.position?.count > 1000) ground = o;
+        if (o.userData?.detail === 'packed-lane') lane = o;
+      });
+      t.assert('ground uses vertex colors', !!ground?.material?.vertexColors, '');
+      t.assert('ground has baked color attribute', !!ground?.geometry?.attributes?.color, '');
+      t.assert('lane reuses the ground texture', lane?.material?.map === ground?.material?.map, '');
+      const laneUv = lane?.geometry?.attributes?.uv;
+      const uvSpan = (offset) => {
+        let min = Infinity;
+        let max = -Infinity;
+        for (let i = offset; laneUv && i < laneUv.array.length; i += 2) {
+          min = Math.min(min, laneUv.array[i]);
+          max = Math.max(max, laneUv.array[i]);
+        }
+        return max - min;
+      };
+      const repeatX = ground?.material?.map?.repeat?.x;
+      const repeatY = ground?.material?.map?.repeat?.y;
+      const laneTileWidth = lane?.geometry?.parameters?.width / (uvSpan(0) * repeatX);
+      const laneTileDepth = lane?.geometry?.parameters?.height / (uvSpan(1) * repeatY);
+      const groundTileWidth = ground?.geometry?.parameters?.width / repeatX;
+      const groundTileDepth = ground?.geometry?.parameters?.height / repeatY;
+      t.assert('lane and ground keep equal texture density on both axes',
+        Math.abs(laneTileWidth - groundTileWidth) < 1e-6
+          && Math.abs(laneTileDepth - groundTileDepth) < 1e-6, '');
+      terrain.dispose();
+    },
+  },
+  {
+    name: 'terrain rebuilds deterministically for each age',
+    run(t) {
+      const scene = new THREE.Scene();
+      const terrain = createTerrain(scene, 0);
+      const sample = () => {
+        const ground = terrain.group.children.find((o) => o.isMesh && o.geometry?.attributes?.color);
+        const colors = ground?.geometry?.attributes?.color?.array;
+        return colors ? [colors[0], colors[1], colors[2], colors.at(-3), colors.at(-2), colors.at(-1)] : null;
+      };
+      const stone = sample();
+      terrain.setAge(2);
+      const renaissance = sample();
+      t.assert('age rebuild changes ground variation', JSON.stringify(stone) !== JSON.stringify(renaissance), '');
+      terrain.setAge(0);
+      t.assert('age rebuild is deterministic', JSON.stringify(stone) === JSON.stringify(sample()), '');
+      terrain.dispose();
+    },
+  },
 ];
