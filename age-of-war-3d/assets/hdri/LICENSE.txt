@@ -1,0 +1,18 @@
+Poly Haven HDRI assets
+======================
+
+License: CC0 1.0 Universal (public domain)
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+rogland_overcast_1k.hdr
+- Asset: Rogland Overcast
+- Author: Greg Zaal
+- Source: https://polyhaven.com/a/rogland_overcast
+- Download: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/rogland_overcast_1k.hdr
+
+qwantani_dusk_2_1k.hdr
+- Asset: Qwantani Dusk 2
+- Authors: Greg Zaal (photography), Jarod Guest (processing)
+- Source: https://polyhaven.com/a/qwantani_dusk_2
+- Download: https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_dusk_2_1k.hdr

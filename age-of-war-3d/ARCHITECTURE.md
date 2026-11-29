@@ -94,6 +94,12 @@ Seeded PRNG (`simulation/rng.js`, mulberry32) for AI and gameplay. No `Math.rand
 
 ≥50 fps at 1080p on a mid-range GPU. ≤1500 draw calls. Projectile/particle meshes pooled. Shadows: one 2048px PCF-soft directional map, main entities only.
 
+## Lighting and post-processing
+
+`lighting.createLighting(scene)` keeps its synchronous factory contract. It may load environment HDRIs asynchronously; directional/hemisphere lights remain active as the immediate fallback, and the terrain's authored sky background stays independent of `scene.environment`.
+
+The renderer uses direct ACES tone mapping and sRGB output. Post-processing was rejected after measurement: GTAO reduced Modern combat to 11 fps, and the 4× multisampled/FXAA bloom chains also missed the dense-age 1080p budget. This preserves native canvas antialiasing and avoids adding fullscreen GPU work before the authored-asset wave.
+
 ## Asset policy (photoreal target: GTA/COD/Witcher at 10/10)
 
 External glTF + 4K PBR textures allowed alongside procedural fallback. Procedural-only rule lifted per user approval. Reference frames named per critic shot (character close-up first, then wide battlefield).

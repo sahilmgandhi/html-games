@@ -50,12 +50,12 @@
     "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
-    "scores": { "silhouette": 5, "materials": 4, "lighting": 3, "animation": 5, "effects": 4, "composition": 5, "photoreal": 4 },
+    "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 4, "composition": 5, "photoreal": 4 },
     "by_age_photoreal": { "stone": 4, "castle": 3, "renaissance": 4, "modern": 3, "future": 4 },
     "findings": [
-      "Modern: weakest battle readability; infantry and terrain merge into dark overcast lighting.",
-      "Castle: intentional moonlit mood, but mid-field combat is darker than the reference.",
-      "All ages: terrain now has macro variation and age-specific surface accents, but the remaining low-poly forms keep materials and photorealism well below the 8.5 target."
+      "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
+      "Castle and Future retain their night identities, with clearer midfield combat than the baseline.",
+      "All ages: remaining low-poly forms keep materials and photorealism well below the 8.5 target; composition and effects are the next code-led gaps, but authored assets are required for a large overall gain."
     ]
   },
   "visual_iteration": {
@@ -90,6 +90,21 @@
         "shots/phase2/final/future-wide.png"
       ],
       "result": "All five strict close and wide captures: 0 errors, draw calls 225–1106. Six one-second steady samples per age averaged 55.7–60.7 fps (one transient Stone sample was 36); steady draw calls peaked at 1171. Ground and lane share one seeded texture at matched texel density; baked macro variation and age-specific surface accents add material depth without extra meshes or draw calls. Materials improve 3→4/10; photorealism remains 4/10."
+    },
+    "environment_lighting": {
+      "captures": [
+        "shots/phase3/final/stone-close.png",
+        "shots/phase3/final/castle-close.png",
+        "shots/phase3/final/renaissance-close.png",
+        "shots/phase3/final/modern-close.png",
+        "shots/phase3/final/future-close.png",
+        "shots/phase3/final/stone-wide.png",
+        "shots/phase3/final/castle-wide.png",
+        "shots/phase3/final/renaissance-wide.png",
+        "shots/phase3/final/modern-wide.png",
+        "shots/phase3/final/future-wide.png"
+      ],
+      "result": "Ten strict 1920x1080 close/wide captures: 0 errors. Six one-second samples per age: 51–61 fps, maximum 1170 draw calls. Two vendored CC0 HDRIs plus direct-light tuning improve lighting 3→4 and silhouette 5→6; materials and photorealism stay 4. GTAO and the multisampled/FXAA bloom chains were rejected on measured performance; direct ACES/sRGB rendering preserves native antialiasing."
     }
   },
   "completed_ages": {
@@ -182,6 +197,7 @@
   "graphics_upgrades": {
     "ground": "8720c45: instanced pebbles/tufts (per-age tints) + lane-wear decal, analytic height seating",
     "ground_material": "phase 2: baked macro color variation on the existing ground mesh + age-specific vegetation, stone, and crack accents; no added draw calls",
+    "environment_hdr": "phase 3: two Poly Haven CC0 1K HDRIs, age-aware asynchronous loading/disposal, and Modern/Castle/Future direct-light tuning; lighting 3→4, silhouette 5→6",
     "sky": "4075e86: moon + 350 stars on night ages (Castle/Future); crows replace pterodactyls on ages 1-4",
     "team_rings": "4b61971: shared teamRing() helper; unit/turret/base ground rings in side colors",
     "combat_fx": "247cebd: camera shake, melee sparks, heavy-death thump, special scorch decals",
