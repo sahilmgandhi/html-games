@@ -50,7 +50,7 @@
     "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
-    "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 4, "composition": 5, "photoreal": 4 },
+    "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 4, "composition": 6, "photoreal": 4 },
     "by_age_photoreal": { "stone": 4, "castle": 3, "renaissance": 4, "modern": 3, "future": 4 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
@@ -105,6 +105,16 @@
         "shots/phase3/final/future-wide.png"
       ],
       "result": "Ten strict 1920x1080 close/wide captures: 0 errors. Six one-second samples per age: 51–61 fps, maximum 1170 draw calls. Two vendored CC0 HDRIs plus direct-light tuning improve lighting 3→4 and silhouette 5→6; materials and photorealism stay 4. GTAO and the multisampled/FXAA bloom chains were rejected on measured performance; direct ACES/sRGB rendering preserves native antialiasing."
+    },
+    "composition": {
+      "captures": [
+        "shots/phase4/iteration1/stone-live.png",
+        "shots/phase4/iteration1/castle-live.png",
+        "shots/phase4/iteration1/renaissance-live.png",
+        "shots/phase4/iteration1/modern-live.png",
+        "shots/phase4/iteration1/future-live.png"
+      ],
+      "result": "Five strict 1920x1080 live-camera captures: 0 errors. Treelines move farther behind combat, Modern/Future towers frame the periphery instead of the melee, the Renaissance campanile shifts left, and closer fog adds depth without hiding action. Independent review: composition 5→6; no age regressed."
     }
   },
   "completed_ages": {

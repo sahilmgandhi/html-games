@@ -413,7 +413,7 @@ export function createTerrain(scene, ageIndex = 0) {
       owned.push(stars);
     }
 
-    scene.fog = new THREE.Fog(new THREE.Color(cfg.skyGradient[1]), 45, 170);
+    scene.fog = new THREE.Fog(new THREE.Color(cfg.skyGradient[1]), 35, 150);
   };
 
   build(ageIndex);

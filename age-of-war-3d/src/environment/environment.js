@@ -25,6 +25,7 @@ const LEAF = ['#2e5b2e', '#3a6b34', '#274d28'];
 // Lane firelight base intensity (physical falloff): reads as a warm pool
 // ~4m out without flattening the night mood.
 const FIRE_BASE = 20;
+const TREELINE_BAND = [-28, -16];
 
 // Canopy tint jitter: lightness quantized to 5 steps so the shared pbr()
 // cache stays tiny across rebuilds (a continuous range would add dozens of
@@ -399,7 +400,7 @@ function renaissanceBackdrop() {
   v.position.set(0, 0, -2);
   g.add(v);
   const t = campanile();
-  t.position.set(-5.5, 0, -3);
+  t.position.set(-7.5, 0, -3);
   g.add(t);
   return g;
 }
@@ -511,7 +512,7 @@ function utilityPole(rng) {
 
 function modernBackdrop(rng) {
   const g = new THREE.Group();
-  for (const [x, z] of [[-9, -1], [9.5, -2], [0.5, -4]]) {
+  for (const [x, z] of [[-9, -1], [9.5, -2], [-17, -5]]) {
     const t = ruinTower(rng);
     t.position.set(x, 0, z);
     g.add(t);
@@ -599,7 +600,7 @@ function pylon(seed) {
 
 function futureBackdrop(rng) {
   const g = new THREE.Group();
-  for (const [x, z] of [[-9, -2], [9.5, -3], [0.5, -5]]) {
+  for (const [x, z] of [[-9, -2], [9.5, -3], [17, -6]]) {
     const t = spireTower(rng);
     t.position.set(x, 0, z);
     g.add(t);
@@ -678,7 +679,7 @@ export function createEnvironment(scene, ageIndex) {
     }
     // broadleaf treeline well behind the lane (10m+): crowns directly behind
     // the action bury units in foliage from the side camera
-    for (const [x, z] of scatter(rng, 26, -14, 38, [[-24, -10]], true)) {
+    for (const [x, z] of scatter(rng, 26, -14, 38, [TREELINE_BAND], true)) {
       const tr = broadleaf(rng);
       const s = 0.9 + rng() * 0.8;
       tr.scale.setScalar(s);
@@ -773,7 +774,7 @@ export function createEnvironment(scene, ageIndex) {
         group.add(m);
       }
       // cypress avenue well behind the lane (10m+)
-      for (const [x, z] of scatter(rng, 22, -14, 38, [[-24, -10]], true)) {
+      for (const [x, z] of scatter(rng, 22, -14, 38, [TREELINE_BAND], true)) {
         const tr = cypress(rng);
         const s = 0.85 + rng() * 0.6;
         tr.scale.setScalar(s);
@@ -807,7 +808,7 @@ export function createEnvironment(scene, ageIndex) {
     // tree line well behind the lane (10m+): anything between the camera and
     // the action occludes the battle from the side view, and crowns directly
     // behind the action bury units in foliage
-    for (const [x, z] of scatter(rng, 30, -14, 38, [[-24, -10]], true)) {
+    for (const [x, z] of scatter(rng, 30, -14, 38, [TREELINE_BAND], true)) {
       const tr = araucaria(rng);
       const s = 0.8 + rng() * 0.7;
       tr.scale.setScalar(s);
