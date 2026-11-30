@@ -54,9 +54,9 @@ export function createLighting(scene, options = {}) {
     sun.position.set(...mood.pos);
     hemi.color.setHex(mood.sky);
     hemi.groundColor.setHex(mood.gnd);
-    hemi.intensity = mood.hemiI;
+    hemi.intensity = mood.hemiI * 1.12;
     rim.color.setHex(mood.rim);
-    rim.intensity = mood.rimI;
+    rim.intensity = mood.rimI * 1.08;
     rim.position.set(-mood.pos[0], 7, -mood.pos[2]);
     scene.environment = textures.get(mood.hdri) || null;
     scene.environmentIntensity = mood.envI;
@@ -89,6 +89,7 @@ export function createLighting(scene, options = {}) {
   rim.target.position.set(12, 0, 0);
   scene.add(rim);
   scene.add(rim.target);
+
   applyMood(AGE_MOOD[0]);
 
   return {
