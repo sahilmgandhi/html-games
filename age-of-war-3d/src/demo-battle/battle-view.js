@@ -37,6 +37,12 @@ const DEATH_FX = [
   { speed: 5.5, life: 0.6, up: 2.6, gravity: -5, smoke: '#3a3a5a', shockR: 4.2 },
 ];
 
+const FRAMING = [
+  { x: 1.2, y: 0.0, dist: 0 }, { x: 1.8, y: 0.3, dist: 1 },
+  { x: 1.4, y: -0.2, dist: 0 }, { x: 2.0, y: 0.2, dist: 1 },
+  { x: 1.6, y: 0.4, dist: 2 },
+];
+
 export { applyBattleAction } from './actions.js';
 
 // Sim emits projectile:fire while stepping, before the mesh sync below has
@@ -486,10 +492,11 @@ export function attachBattleView(game, sim, fx, opts = {}) {
       THREE.MathUtils.clamp(11 + toMeters(spreadPx) * 0.9, 13, 26),
       nearBase ? 20 : 0,
     );
+    const framing = FRAMING[sim.currentAge] || FRAMING[0];
     camGoal.set(
-      THREE.MathUtils.clamp(midM + 1.6, 5, 19),
-      nearBase ? Math.max(baseY, 9) : baseY,
-      dist,
+      THREE.MathUtils.clamp(midM + framing.x, 5, 19),
+      (nearBase ? Math.max(baseY, 9) : baseY) + framing.y,
+      dist + framing.dist,
     );
     lookGoal.set(THREE.MathUtils.clamp(midM - 0.4, 5, 19), 1.5, 0);
     // Positional battle mix follows the camera focus.

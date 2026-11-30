@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import { gritTexture } from '../core/pbr.js';
 
 const PATHS = {
+  0: ['stone', 'brown_mud_03'],
   1: ['castle', 'castle_brick_07'],
   2: ['renaissance', 'plastered_wall_03'],
+  3: ['.', 'cracked_concrete_02'],
+  4: ['future', 'metal_plate_02'],
 };
 const loads = new Map();
 

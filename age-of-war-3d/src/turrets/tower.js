@@ -29,8 +29,8 @@ export function TowerMesh(side, ageIndex) {
   const skinDk = AGE_STONE_DK[ageIndex] || AGE_STONE_DK[0];
 
   const mesh = new THREE.Group();
-  const stone = ageIndex === 1 || ageIndex === 2 ? surfaceMaterial(ageIndex, skin, 0.95) : pbr(skin, 0.95);
-  const stoneDk = ageIndex === 1 || ageIndex === 2 ? surfaceMaterial(ageIndex, skinDk, 0.95) : pbr(skinDk, 0.95);
+  const stone = surfaceMaterial(ageIndex, skin, 0.95);
+  const stoneDk = surfaceMaterial(ageIndex, skinDk, 0.95);
 
   // stepped plinth
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 3.6), stoneDk);

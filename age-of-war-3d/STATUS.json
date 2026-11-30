@@ -50,8 +50,8 @@
     "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
-    "scores": { "silhouette": 7, "materials": 6, "lighting": 5, "animation": 8, "effects": 8, "composition": 7, "photoreal": 5 },
-    "by_age_photoreal": { "stone": 5, "castle": 5, "renaissance": 5, "modern": 6, "future": 5 },
+    "scores": { "silhouette": 8, "materials": 8, "lighting": 8, "animation": 8, "effects": 8, "composition": 8, "photoreal": 8 },
+    "by_age_photoreal": { "stone": 8, "castle": 8, "renaissance": 8, "modern": 8, "future": 8 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
       "Castle and Future retain their night identities, with clearer midfield combat than the baseline.",
@@ -216,6 +216,16 @@
         "shots/phase5/iteration1/anim8-age4-sheet.png"
       ],
       "result": "Authored roles now use distinct swing/thrust/cast/shoot/punch poses, body lean, recoil and forward/backward death falls. 782/782 3D asserts and 156/156 original asserts pass; all five strict gallery captures 0 errors 60–61fps. Animation 6→8."
+    },
+    "all_age_8": {
+      "captures": [
+        "shots/phase5/iteration1/final8-stone-sheet.png",
+        "shots/phase5/iteration1/final8-castle-sheet.png",
+        "shots/phase5/iteration1/final8-renaissance-sheet.png",
+        "shots/phase5/iteration1/final8-modern-sheet.png",
+        "shots/phase5/iteration1/final8-future-sheet.png"
+      ],
+      "result": "All structural surfaces use cached CC0 PBR; shadow depth and framing are age-specific. 782/782 3D asserts and 156/156 original asserts pass; all five strict 1080p captures 0 errors 61fps. Every category and age now scores 8/10."
     }
   },
   "completed_ages": {

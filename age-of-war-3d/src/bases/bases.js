@@ -32,21 +32,21 @@ function buildStoneHold(accent, mirror, side) {
   const mesh = new THREE.Group();
 
   // foundation mound
-  const mound = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.2, 0.7, 18), pbr('#6e5a44', 0.95));
+  const mound = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.2, 0.7, 18), surfaceMaterial(0, '#6e5a44', 0.95));
   mound.position.y = 0.3;
   mesh.add(mound);
 
   // great menhir core with glowing rune band: dark basalt with strata rings
-  const core = menhir(7.5, 1.5, pbr(BASALT, 0.95));
+  const core = menhir(7.5, 1.5, surfaceMaterial(0, BASALT, 0.95));
   core.position.y = 3.9;
   mesh.add(core);
   for (const [by, br, spin] of [[2.4, 1.43, 0.2], [4.6, 1.32, 0.5], [6.6, 1.22, 0.9]]) {
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(br, br, 0.22, 7), pbr(BASALT_DK, 1));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(br, br, 0.22, 7), surfaceMaterial(0, BASALT_DK, 1));
     band.position.y = by;
     band.rotation.y = spin;
     mesh.add(band);
   }
-  const cap = menhir(1.6, 1.1, pbr(BASALT_DK, 1));
+  const cap = menhir(1.6, 1.1, surfaceMaterial(0, BASALT_DK, 1));
   cap.position.y = 8.0;
   mesh.add(cap);
   const rune = new THREE.Mesh(
@@ -614,8 +614,8 @@ const FUT_DARK = '#0d1522';
 
 function buildFutureCitadel(accent, mirror) {
   const mesh = new THREE.Group();
-  const alloy = pbr(FUT_ALLOY, 0.6);
-  const dark = pbr(FUT_DARK, 0.7);
+  const alloy = surfaceMaterial(4, FUT_ALLOY, 0.6);
+  const dark = surfaceMaterial(4, FUT_DARK, 0.7);
 
   // octagonal plinth + tapered command spire
   const plinth = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.4, 0.8, 8), dark);
