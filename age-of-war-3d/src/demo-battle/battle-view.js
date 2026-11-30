@@ -465,11 +465,11 @@ export function attachBattleView(game, sim, fx, opts = {}) {
       nearBase ? 20 : 0,
     );
     camGoal.set(
-      THREE.MathUtils.clamp(midM, 5, 19),
+      THREE.MathUtils.clamp(midM + 1.6, 5, 19),
       nearBase ? Math.max(baseY, 9) : baseY,
       dist,
     );
-    lookGoal.set(THREE.MathUtils.clamp(midM, 5, 19), 1.5, 0);
+    lookGoal.set(THREE.MathUtils.clamp(midM - 0.4, 5, 19), 1.5, 0);
     // Positional battle mix follows the camera focus.
     try { sim.audio?.setListener?.(lookGoal.x, 0); } catch { /* audio is cosmetic */ }
     const cam = game.camera;

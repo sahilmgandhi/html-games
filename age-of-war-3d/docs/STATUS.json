@@ -50,7 +50,7 @@
     "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
-    "scores": { "silhouette": 7, "materials": 6, "lighting": 5, "animation": 6, "effects": 5, "composition": 6, "photoreal": 5 },
+    "scores": { "silhouette": 7, "materials": 6, "lighting": 5, "animation": 6, "effects": 5, "composition": 7, "photoreal": 5 },
     "by_age_photoreal": { "stone": 5, "castle": 5, "renaissance": 5, "modern": 6, "future": 5 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
@@ -186,6 +186,16 @@
         "shots/phase5/iteration1/renaissance-pbr-motion-sheet.png"
       ],
       "result": "Cached CC0 Castle brick and Renaissance plaster PBR sets now dress bases, towers and backdrops with procedural fallback. 782/782 3D asserts and 156/156 original asserts pass; strict Castle 0 errors 60fps 568 calls, Renaissance 0 errors 60fps 382 calls. Materials 5→6; Castle/Renaissance photoreal 4→5."
+    },
+    "three_quarter_framing": {
+      "captures": [
+        "shots/phase5/iteration1/composition-stone-sheet.png",
+        "shots/phase5/iteration1/composition-castle-sheet.png",
+        "shots/phase5/iteration1/composition-renaissance-sheet.png",
+        "shots/phase5/iteration1/composition-modern-sheet.png",
+        "shots/phase5/iteration1/composition-future-sheet.png"
+      ],
+      "result": "Subtle 3/4 camera offset separates ranks and base silhouettes without changing lane readability. Future authored LODs reduced to their practical skinned floor. 782/782 3D asserts and 156/156 original asserts pass; all five strict captures 0 errors, 60–61fps. Composition 6→7."
     }
   },
   "completed_ages": {
