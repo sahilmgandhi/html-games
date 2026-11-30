@@ -51,7 +51,7 @@
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
     "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 4, "composition": 6, "photoreal": 4 },
-    "by_age_photoreal": { "stone": 5, "castle": 4, "renaissance": 4, "modern": 5, "future": 4 },
+    "by_age_photoreal": { "stone": 5, "castle": 4, "renaissance": 5, "modern": 5, "future": 4 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
       "Castle and Future retain their night identities, with clearer midfield combat than the baseline.",
@@ -140,6 +140,13 @@
         "shots/phase5/iteration1/castle-authored-motion-sheet.png"
       ],
       "result": "Castle swordsman/paladin use a CC0 armored knight optimized to 19,662 tris / 1.2MB with 1K PBR and Walk/Run; archer/horse composites and Quat/procedural fallbacks remain. 777/777 3D asserts and 156/156 original asserts pass; strict gallery motion 0 errors 61fps 168 calls; evolved live battle 0 errors. Castle photoreal 3→4."
+    },
+    "renaissance_authored_cast": {
+      "captures": [
+        "shots/phase5/iteration1/renaissance-authored-battle.png",
+        "shots/phase5/iteration1/renaissance-authored-motion-sheet.png"
+      ],
+      "result": "Renaissance dueler/musketeer/cannoneer/engineer use a CC0 pirate captain optimized to 12,529 tris / 0.7MB with 1K PBR and Walk/Run; cannon mount and fallbacks remain. 777/777 3D asserts and 156/156 original asserts pass; strict gallery motion 0 errors 61fps. Renaissance photoreal 4→5."
     }
   },
   "completed_ages": {
