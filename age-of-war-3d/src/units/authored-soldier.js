@@ -10,21 +10,16 @@ import {
 
 const AUTHORED_SPEC = {
   clubman: { url: 'assets/stone/viking.glb', targetH: 2.1 },
-  hero: { url: 'assets/stone/viking.glb', targetH: 2.4 * 1.18, hero: true },
-  swordsman: { url: 'assets/castle/knight.glb', targetH: 2.15 },
-  paladin: { url: 'assets/castle/knight.glb', targetH: 2.5 * 1.18, hero: true },
-  dueler: { url: 'assets/renaissance/pirate.glb', targetH: 2.1 },
-  musketeer: { url: 'assets/renaissance/pirate.glb', targetH: 2.15, rifle: 'akProp' },
-  cannoneer: { url: 'assets/renaissance/pirate.glb', targetH: 2.2 },
-  engineer: { url: 'assets/renaissance/pirate.glb', targetH: 2.6 * 1.18, hero: true },
-  meleeinf: { url: 'assets/modern/soldier.glb', targetH: 2.15 },
+  slinger: { url: 'assets/stone/goblin.glb', targetH: 1.95 },
+  hero: { url: 'assets/stone/wizard.glb', targetH: 2.4 * 1.18 },
+  paladin: { url: 'assets/castle/knight.glb', targetH: 2.5 * 1.18 },
+  engineer: { url: 'assets/renaissance/pirate.glb', targetH: 2.6 * 1.18 },
   infantry: { url: 'assets/modern/soldier.glb', targetH: 2.15, rifle: 'akProp' },
-  commander: { url: 'assets/modern/soldier.glb', targetH: 2.3 * 1.18, hero: true },
+  commander: { url: 'assets/modern/officer.glb', targetH: 2.3 * 1.18 },
   godsblade: { url: 'assets/future/robot.glb', targetH: 2.3 },
   blaster: { url: 'assets/future/alien.glb', targetH: 2.15 },
-  warmachine: { url: 'assets/future/scifi.glb', targetH: 2.6 },
+  warmachine: { url: 'assets/future/cyborg.glb', targetH: 2.6 },
   supersoldier: { url: 'assets/future/scifi.glb', targetH: 2.8 },
-  titan: { url: 'assets/future/scifi.glb', targetH: 3.0 * 1.18, hero: true },
 };
 export const AUTHORED_ROLES = Object.keys(AUTHORED_SPEC);
 
