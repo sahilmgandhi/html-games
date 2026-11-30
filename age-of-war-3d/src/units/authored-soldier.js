@@ -9,17 +9,22 @@ import {
 } from '../core/pbr.js';
 
 const AUTHORED_SPEC = {
-  clubman: { url: 'assets/stone/viking.glb', targetH: 2.1 },
-  slinger: { url: 'assets/stone/goblin.glb', targetH: 1.95 },
-  hero: { url: 'assets/stone/wizard.glb', targetH: 2.4 * 1.18 },
-  paladin: { url: 'assets/castle/knight.glb', targetH: 2.5 * 1.18 },
-  engineer: { url: 'assets/renaissance/pirate.glb', targetH: 2.6 * 1.18 },
-  infantry: { url: 'assets/modern/soldier.glb', targetH: 2.15, rifle: 'akProp' },
-  commander: { url: 'assets/modern/officer.glb', targetH: 2.3 * 1.18 },
-  godsblade: { url: 'assets/future/robot.glb', targetH: 2.3 },
-  blaster: { url: 'assets/future/alien.glb', targetH: 2.15 },
-  warmachine: { url: 'assets/future/cyborg.glb', targetH: 2.6 },
-  supersoldier: { url: 'assets/future/scifi.glb', targetH: 2.8 },
+  clubman: { url: 'assets/stone/viking.glb', targetH: 2.1, attack: 'swing' },
+  slinger: { url: 'assets/stone/goblin.glb', targetH: 1.95, attack: 'cast', death: 'forward' },
+  hero: { url: 'assets/stone/wizard.glb', targetH: 2.4 * 1.18, attack: 'cast' },
+  paladin: { url: 'assets/castle/knight.glb', targetH: 2.5 * 1.18, attack: 'thrust', death: 'forward' },
+  engineer: { url: 'assets/renaissance/pirate.glb', targetH: 2.6 * 1.18, attack: 'thrust' },
+  infantry: { url: 'assets/modern/soldier.glb', targetH: 2.15, attack: 'shoot', rifle: 'akProp' },
+  commander: { url: 'assets/modern/officer.glb', targetH: 2.3 * 1.18, attack: 'shoot' },
+  godsblade: { url: 'assets/future/robot.glb', targetH: 2.3, attack: 'swing' },
+  blaster: { url: 'assets/future/alien.glb', targetH: 2.15, attack: 'shoot', death: 'forward' },
+  warmachine: { url: 'assets/future/cyborg.glb', targetH: 2.6, attack: 'punch' },
+  supersoldier: { url: 'assets/future/scifi.glb', targetH: 2.8, attack: 'shoot' },
+};
+
+const ATTACK_POSE = {
+  swing: [0.95, 0.22], thrust: [0.35, 0.05], cast: [1.15, 0.12],
+  shoot: [0.18, 0.02], punch: [0.7, 0.1],
 };
 export const AUTHORED_ROLES = Object.keys(AUTHORED_SPEC);
 
@@ -223,11 +228,13 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
           ? -Math.sin((phase / 0.22) * Math.PI / 2)
           : Math.sin(((phase - 0.22) / 0.78) * Math.PI))
         : 0;
+      const pose = ATTACK_POSE[spec.attack] || ATTACK_POSE.punch;
       for (const { bone, rotation } of restPose) {
         bone.rotation.copy(rotation);
-        bone.rotation.x -= attackBlend * 0.5;
-        bone.rotation.z += (bone.name.startsWith('Right') ? 1 : -1) * attackBlend * 0.1;
+        bone.rotation.x -= attackBlend * pose[0];
+        bone.rotation.z += (bone.name.startsWith('Right') ? 1 : -1) * attackBlend * pose[1];
       }
+      body.rotation.x = Math.max(0, attackBlend) * 0.08;
       if (gunProp && gunRest) {
         gunProp.position.copy(gunRest);
         gunProp.position.x -= Math.max(0, attackBlend) * 0.08;
@@ -256,7 +263,7 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
 
       if (dying) {
         const raw = Math.min(1, (e.deathTimer || 0) / 0.6);
-        mesh.rotation.z = -raw * Math.PI / 2;
+        mesh.rotation.z = (spec.death === 'forward' ? 1 : -1) * raw * Math.PI / 2;
         for (const m of mats) m.opacity = 1 - raw * 0.65;
         bar.sprite.visible = false;
       } else {

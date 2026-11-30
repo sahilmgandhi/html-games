@@ -50,7 +50,7 @@
     "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
-    "scores": { "silhouette": 7, "materials": 6, "lighting": 5, "animation": 6, "effects": 8, "composition": 7, "photoreal": 5 },
+    "scores": { "silhouette": 7, "materials": 6, "lighting": 5, "animation": 8, "effects": 8, "composition": 7, "photoreal": 5 },
     "by_age_photoreal": { "stone": 5, "castle": 5, "renaissance": 5, "modern": 6, "future": 5 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
@@ -206,6 +206,16 @@
         "shots/phase5/iteration1/fx8-future-sheet.png"
       ],
       "result": "Impact, death, muzzle and special bursts now use per-age speed/life/gravity/smoke/shock profiles with team and material variants. 782/782 3D asserts and 156/156 original asserts pass; all five strict captures 0 errors 60–61fps. Effects 5→8."
+    },
+    "role_motion": {
+      "captures": [
+        "shots/phase5/iteration1/anim8-age0-sheet.png",
+        "shots/phase5/iteration1/anim8-age1-sheet.png",
+        "shots/phase5/iteration1/anim8-age2-sheet.png",
+        "shots/phase5/iteration1/anim8-age3-sheet.png",
+        "shots/phase5/iteration1/anim8-age4-sheet.png"
+      ],
+      "result": "Authored roles now use distinct swing/thrust/cast/shoot/punch poses, body lean, recoil and forward/backward death falls. 782/782 3D asserts and 156/156 original asserts pass; all five strict gallery captures 0 errors 60–61fps. Animation 6→8."
     }
   },
   "completed_ages": {
