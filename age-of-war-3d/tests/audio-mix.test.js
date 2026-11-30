@@ -113,4 +113,22 @@ export default [
       t.assert('no throttle on horn', mgr.play('horn') === true, '');
     },
   },
+  {
+    name: 'music and SFX preferences are independent and pause silences output',
+    run(t) {
+      const mgr = new AudioManager();
+      mgr.ctx = fakeCtx();
+      mgr.initialized = true;
+      mgr.musicEnabled = false;
+      mgr.startMusic(0);
+      t.assert('disabled music starts no nodes', mgr.ctx.nodes.length === 0, `nodes=${mgr.ctx.nodes.length}`);
+      mgr.sfxEnabled = false;
+      t.assert('disabled SFX is silent', mgr.play('ui_click') === false, '');
+      mgr.sfxEnabled = true;
+      mgr.setSuspended(true);
+      t.assert('pause suppresses SFX', mgr.play('ui_click') === false, '');
+      mgr.setSuspended(false);
+      t.assert('resume restores SFX', mgr.play('ui_click') === true, '');
+    },
+  },
 ];
