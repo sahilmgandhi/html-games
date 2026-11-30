@@ -74,10 +74,12 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
   const bodyScale = targetHeight / rawHeight;
   body.scale.setScalar(bodyScale);
   body.position.y -= rawBox.min.y * unitScale * bodyScale;
+  const baseBodyY = body.position.y;
   mesh.add(body);
 
   const rightHand = body.getObjectByName('RightHand');
   let gunProp = null;
+  let gunRest = null;
   if (rifleTemplate?.object) {
     gunProp = rifleTemplate.object.clone();
     gunProp.name = 'ak';
@@ -92,6 +94,7 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.userData.modernGun = true;
     });
     (rightHand || body).add(gunProp);
+    gunRest = gunProp.position.clone();
   }
 
   const bar = makeHpBar(entity.isHero ? 1.8 : 1.3);
@@ -131,7 +134,9 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
   const restPose = poseBones.map((bone) => ({ bone, rotation: bone.rotation.clone() }));
   const fx = [];
   let attackT = 0;
+  let attackFired = false;
   let wasAttacking = false;
+  let idleT = 0;
   let lastWalkPhase = entity.walkPhase;
 
   function setFlash(level) {
@@ -188,10 +193,11 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
       lastWalkPhase = e.walkPhase;
 
       if (attacking && !wasAttacking) {
-        attackT = 0.28;
-        fireFx();
+        attackT = 0.32;
+        attackFired = false;
       }
       wasAttacking = attacking;
+      idleT += dt;
 
       if (dying) {
         currentClip = 'death';
@@ -199,6 +205,10 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
       } else if (attacking) {
         currentClip = 'attack';
         attackT = Math.max(0, attackT - dt);
+        if (!attackFired && attackT <= 0.18) {
+          attackFired = true;
+          fireFx();
+        }
         if (active) active.paused = true;
       } else if (moving) {
         playClip(e.speed > 1 ? 'run' : 'walk');
@@ -207,11 +217,22 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
         if (active) active.paused = true;
       }
 
-      const attackBlend = attacking ? Math.min(1, attackT / 0.18) : 0;
+      const phase = attacking ? 1 - attackT / 0.32 : 0;
+      const attackBlend = attacking
+        ? (phase < 0.22
+          ? -Math.sin((phase / 0.22) * Math.PI / 2)
+          : Math.sin(((phase - 0.22) / 0.78) * Math.PI))
+        : 0;
       for (const { bone, rotation } of restPose) {
         bone.rotation.copy(rotation);
-        if (attackBlend > 0) bone.rotation.x -= attackBlend * 0.45;
+        bone.rotation.x -= attackBlend * 0.5;
+        bone.rotation.z += (bone.name.startsWith('Right') ? 1 : -1) * attackBlend * 0.1;
       }
+      if (gunProp && gunRest) {
+        gunProp.position.copy(gunRest);
+        gunProp.position.x -= Math.max(0, attackBlend) * 0.08;
+      }
+      body.position.y = baseBodyY + (moving || attacking ? 0 : Math.sin(idleT * 2.2) * 0.008);
       mixer.update(dt);
 
       for (let i = fx.length - 1; i >= 0; i--) {

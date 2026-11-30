@@ -58,6 +58,9 @@ export default [
       const um = AuthoredSoldierMesh(fakeEntity(), template(), { targetH: 2.15 }, rifle);
       um.update(1 / 60, fakeEntity({ attackCooldown: 0.3 }));
       t.assert('attack works without authored attack clip', um.currentClip === 'attack', um.currentClip);
+      t.assert('windup delays the shot', !um.mesh.children.some((o) => o.name === 'muzzleflash'), '');
+      um.update(0.12, fakeEntity({ attackCooldown: 0.3 }));
+      um.update(0.01, fakeEntity({ attackCooldown: 0.3 }));
       t.assert('attack spawns muzzle flash and tracer',
         um.mesh.children.some((o) => o.name === 'muzzleflash')
           && um.mesh.children.some((o) => o.name === 'tracer'), '');
