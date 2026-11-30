@@ -50,7 +50,7 @@
     "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
-    "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 4, "composition": 6, "photoreal": 4 },
+    "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 5, "composition": 6, "photoreal": 4 },
     "by_age_photoreal": { "stone": 5, "castle": 4, "renaissance": 4, "modern": 5, "future": 5 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
@@ -163,6 +163,10 @@
         "shots/phase5/iteration1/distinct-age-4.png"
       ],
       "result": "Removed age-wide model reuse. Authored assets are assigned only to roles needing a distinct silhouette; already-distinct Quat roles are restored. All five gallery lineups verified with zero errors."
+    },
+    "impact_flash": {
+      "captures": ["shots/phase5/iteration1/impact-flash-motion-sheet.png"],
+      "result": "Pooled 16-sprite impact cores now punctuate heavy bursts, hits, deaths and specials; per-burst color allocation removed. 781/781 3D asserts and 156/156 original asserts pass; strict live 1080p capture 0 errors 61fps 137 calls. Effects 4→5."
     }
   },
   "completed_ages": {

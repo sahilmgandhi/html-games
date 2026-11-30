@@ -5,6 +5,9 @@ import * as THREE from 'three';
 
 const MAX_POINTS = 1024;
 const MAX_NUMBERS = 24;
+const MAX_FLASHES = 16;
+const _color = new THREE.Color();
+const _smokeColor = new THREE.Color();
 
 // Soft round sprite so close-range sparks/smoke read as dots, not squares.
 function dotTexture() {
@@ -35,12 +38,13 @@ export class ParticleSystem3D {
     for (let i = 0; i < MAX_POINTS; i++) this._pos[i * 3 + 1] = -1000;
     this._cursor = 0;
 
+    const dot = dotTexture();
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(this._pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(this._col, 3));
     const mat = new THREE.PointsMaterial({
       size: 0.14,
-      map: dotTexture(),
+      map: dot,
       vertexColors: true,
       transparent: true,
       opacity: 0.95,
@@ -83,6 +87,18 @@ export class ParticleSystem3D {
       this._rings.push({ mesh: m, ttl: 0, max: 1, maxR: 3 });
     }
     this._ringCursor = 0;
+
+    this._flashes = [];
+    for (let i = 0; i < MAX_FLASHES; i++) {
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: dot, color: 0xffcc88, transparent: true, opacity: 0,
+        blending: THREE.AdditiveBlending, depthWrite: false,
+      }));
+      sprite.visible = false;
+      scene.add(sprite);
+      this._flashes.push({ sprite, ttl: 0, max: 0.12, size: 1 });
+    }
+    this._flashCursor = 0;
   }
 
   setCamera(camera) {
@@ -91,11 +107,12 @@ export class ParticleSystem3D {
 
   burst(x, y, z, opts = {}) {
     const count = opts.count ?? 24;
-    const color = new THREE.Color(opts.color ?? 0xffcc66);
+    const color = _color.set(opts.color ?? 0xffcc66);
     const speed = opts.speed ?? 4;
     const life = opts.life ?? 0.7;
     const gravity = opts.gravity ?? -9;
     const up = opts.up ?? 2;
+    if (count >= 10) this.flash(x, y, z, opts.color ?? 0xffcc66, Math.min(2.2, 0.6 + count * 0.03));
     for (let n = 0; n < count; n++) {
       const i = this._cursor;
       this._cursor = (this._cursor + 1) % MAX_POINTS;
@@ -118,7 +135,7 @@ export class ParticleSystem3D {
     // Smoke body: slow grey-brown puffs that rise and linger twice as long
     // as the sparks, so every burst reads as spark + smoke, not confetti.
     if (opts.smoke !== false) {
-      const smoke = new THREE.Color(opts.smokeColor ?? 0x5a5048);
+      const smoke = _smokeColor.set(opts.smokeColor ?? 0x5a5048);
       const nSmoke = Math.max(4, Math.round(count * 0.45));
       for (let n = 0; n < nSmoke; n++) {
         const i = this._cursor;
@@ -142,6 +159,18 @@ export class ParticleSystem3D {
     }
     // Heavy hits (12+ sparks) also kick a ground shockwave ring.
     if (count >= 12) this.shockwave(x, Math.max(0.1, y * 0.3), z, opts);
+  }
+
+  flash(x, y, z, color = 0xffcc88, size = 1, ttl = 0.12) {
+    const f = this._flashes[this._flashCursor];
+    this._flashCursor = (this._flashCursor + 1) % this._flashes.length;
+    f.sprite.position.set(x, Math.max(0.15, y), z);
+    f.sprite.material.color.set(color);
+    f.sprite.scale.setScalar(size);
+    f.sprite.material.opacity = 0.95;
+    f.sprite.visible = true;
+    f.ttl = f.max = ttl;
+    f.size = size;
   }
 
   shockwave(x, y, z, opts = {}) {
@@ -217,6 +246,19 @@ export class ParticleSystem3D {
       r.mesh.material.opacity = 0.75 * (r.ttl / r.max);
     }
 
+    for (const f of this._flashes) {
+      if (f.ttl <= 0) continue;
+      f.ttl -= dt;
+      if (f.ttl <= 0) {
+        f.sprite.visible = false;
+        f.sprite.material.opacity = 0;
+        continue;
+      }
+      const k = f.ttl / f.max;
+      f.sprite.material.opacity = 0.95 * k;
+      f.sprite.scale.setScalar(f.size * (1.4 - 0.4 * k));
+    }
+
     // Float numbers upward in world space, project to screen.
     if (this.camera) {
       const w = window.innerWidth;
@@ -244,6 +286,10 @@ export class ParticleSystem3D {
       this.scene.remove(r.mesh);
       r.mesh.geometry.dispose();
       r.mesh.material.dispose();
+    }
+    for (const f of this._flashes) {
+      this.scene.remove(f.sprite);
+      f.sprite.material.dispose();
     }
     this._layer.remove();
   }
