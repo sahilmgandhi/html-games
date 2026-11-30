@@ -50,8 +50,8 @@
     "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
-    "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 5, "composition": 6, "photoreal": 4 },
-    "by_age_photoreal": { "stone": 5, "castle": 4, "renaissance": 4, "modern": 5, "future": 5 },
+    "scores": { "silhouette": 6, "materials": 5, "lighting": 4, "animation": 5, "effects": 5, "composition": 6, "photoreal": 5 },
+    "by_age_photoreal": { "stone": 5, "castle": 4, "renaissance": 4, "modern": 6, "future": 5 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
       "Castle and Future retain their night identities, with clearer midfield combat than the baseline.",
@@ -167,6 +167,10 @@
     "impact_flash": {
       "captures": ["shots/phase5/iteration1/impact-flash-motion-sheet.png"],
       "result": "Pooled 16-sprite impact cores now punctuate heavy bursts, hits, deaths and specials; per-burst color allocation removed. 781/781 3D asserts and 156/156 original asserts pass; strict live 1080p capture 0 errors 61fps 137 calls. Effects 4→5."
+    },
+    "modern_concrete": {
+      "captures": ["shots/phase5/iteration1/modern-concrete-motion-sheet.png"],
+      "result": "Modern ground/lane use a CC0 cracked-concrete 1K PBR set (diffuse/normal/roughness) with cached textures and procedural fallback. 781/781 3D asserts and 156/156 original asserts pass; clean strict Modern capture 0 errors 55fps 576 calls. Materials 4→5, Modern photoreal 5→6."
     }
   },
   "completed_ages": {

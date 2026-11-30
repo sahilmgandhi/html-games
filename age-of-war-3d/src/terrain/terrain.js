@@ -12,6 +12,17 @@ const GROUND_REPEAT_X = 8;
 const GROUND_REPEAT_Y = 6;
 const LANE_WIDTH = 48;
 const LANE_DEPTH = 4.6;
+let concretePromise = null;
+
+function loadConcrete() {
+  if (typeof document === 'undefined' || typeof fetch === 'undefined') return Promise.resolve(null);
+  if (!concretePromise) {
+    concretePromise = Promise.all([
+      'diffuse', 'normal', 'roughness',
+    ].map((kind) => new THREE.TextureLoader().loadAsync(`assets/materials/${kind}.jpg`))).catch(() => null);
+  }
+  return concretePromise;
+}
 
 // Per-age surface accents keep the shared texture recipe from making every
 // battlefield read as the same dry soil. Counts are deliberately sparse:
@@ -235,15 +246,20 @@ export function createTerrain(scene, ageIndex = 0) {
   const group = new THREE.Group();
   group.name = 'terrain';
   let owned = [];
+  let currentAge = ageIndex;
+  let disposed = false;
 
   const build = (age) => {
+    currentAge = age;
     for (const o of owned) {
       group.remove(o);
       if (o.isInstancedMesh) o.dispose();
       o.geometry?.dispose();
       if (o.material) {
         (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
-          for (const k of ['map', 'roughnessMap']) m[k]?.dispose?.();
+          if (!m.userData.concrete) {
+            for (const k of ['map', 'roughnessMap']) m[k]?.dispose?.();
+          }
           m.dispose();
         });
       }
@@ -295,6 +311,32 @@ export function createTerrain(scene, ageIndex = 0) {
       polygonOffset: true,
       polygonOffsetFactor: -1,
     });
+    if (age === 3) {
+      loadConcrete().then((textures) => {
+        if (disposed || currentAge !== 3 || !textures) return;
+        const [diffuse, normal, roughness] = textures;
+        for (const tex of textures) {
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(GROUND_REPEAT_X, GROUND_REPEAT_Y);
+          tex.anisotropy = 8;
+        }
+        diffuse.colorSpace = THREE.SRGBColorSpace;
+        groundMat.map = diffuse;
+        groundMat.normalMap = normal;
+        groundMat.roughnessMap = roughness;
+        groundMat.bumpMap = null;
+        groundMat.roughness = 1;
+        groundMat.userData.concrete = true;
+        groundMat.needsUpdate = true;
+        laneMat.map = diffuse;
+        laneMat.normalMap = normal;
+        laneMat.roughnessMap = roughness;
+        laneMat.bumpMap = null;
+        laneMat.userData.concrete = true;
+        laneMat.needsUpdate = true;
+        groundTexture.dispose();
+      });
+    }
     const lane = new THREE.Mesh(laneGeo, laneMat);
     lane.rotation.x = -Math.PI / 2;
     lane.position.set(12, 0.06, 0);
@@ -424,6 +466,7 @@ export function createTerrain(scene, ageIndex = 0) {
     update() {},
     setAge(i) { build(i); },
     dispose() {
+      disposed = true;
       scene.remove(group);
       scene.fog = null;
     },
