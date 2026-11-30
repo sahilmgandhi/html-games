@@ -3,6 +3,7 @@ import {
   pbr, basic, glowMat, glowSprite, solidify, disposeDeep, SIDE_ACCENT,
   makeCloth, mergeStatic, emblemTexture,
 } from '../core/pbr.js';
+import { surfaceMaterial } from '../materials/age-surface.js';
 
 // One shared outpost tower per side. All four turret slots of a side seat on
 // this tower's deck mounts instead of sprawling as free-standing rigs in the
@@ -28,8 +29,8 @@ export function TowerMesh(side, ageIndex) {
   const skinDk = AGE_STONE_DK[ageIndex] || AGE_STONE_DK[0];
 
   const mesh = new THREE.Group();
-  const stone = pbr(skin, 0.95);
-  const stoneDk = pbr(skinDk, 0.95);
+  const stone = ageIndex === 1 || ageIndex === 2 ? surfaceMaterial(ageIndex, skin, 0.95) : pbr(skin, 0.95);
+  const stoneDk = ageIndex === 1 || ageIndex === 2 ? surfaceMaterial(ageIndex, skinDk, 0.95) : pbr(skinDk, 0.95);
 
   // stepped plinth
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 3.6), stoneDk);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   pbr, basic, glowMat, glowSprite, jitterGeo, mottleGeo, rockMat, solidify, cloneMats, makeHpBar, makeCloth, bannerMat, disposeDeep, mergeStatic, SIDE_ACCENT,
 } from '../core/pbr.js';
+import { surfaceMaterial } from '../materials/age-surface.js';
 
 // Strongholds, one per age: Stone is a great-menhir core ringed by a timber
 // palisade, skull totems and a war banner; Castle is a crenellated keep with
@@ -209,8 +210,8 @@ function brazier(mat) {
 
 function buildCastleKeep(accent, mirror) {
   const mesh = new THREE.Group();
-  const stone = pbr(CASTLE_STONE, 0.9);
-  const stoneDk = pbr(CASTLE_DK, 0.95);
+  const stone = surfaceMaterial(1, CASTLE_STONE, 0.9);
+  const stoneDk = surfaceMaterial(1, CASTLE_DK, 0.95);
 
   // foundation platform: broken ground silhouette + trampled dirt skirt.
   const moundGeo = new THREE.CylinderGeometry(4.0, 4.8, 0.7, 18);
@@ -369,9 +370,9 @@ function buildCastleKeep(accent, mirror) {
 
 function buildRenaissancePalazzo(accent, mirror) {
   const mesh = new THREE.Group();
-  const plaster = pbr(REN_PLASTER, 0.95);
+  const plaster = surfaceMaterial(2, REN_PLASTER, 0.95);
   const trim = pbr(REN_TRIM, 0.9);
-  const stoneDk = pbr(CASTLE_DK, 0.95);
+  const stoneDk = surfaceMaterial(1, CASTLE_DK, 0.95);
 
   // rusticated stone base + plaster piano nobile
   const base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.6, 4.2), stoneDk);

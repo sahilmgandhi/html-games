@@ -5,8 +5,6 @@ import { TowerMesh } from '../src/turrets/tower.js';
 // and merges its static shell: same silhouette, five moods, few calls.
 const SKINS = {
   0: '#8d8d94',
-  1: '#6e6e76',
-  2: '#c8a878',
   3: '#7a7a72',
   4: '#1c2940',
 };
@@ -35,6 +33,13 @@ function hasSkin(tower, hex) {
   });
   return found;
 }
+function hasSurface(tower, age) {
+  let found = false;
+  tower.mesh.traverse((o) => {
+    if (o.isMesh && o.material?.userData?.ageSurface === age) found = true;
+  });
+  return found;
+}
 function meshCount(tower) {
   let n = 0;
   tower.mesh.traverse((o) => { if (o.isMesh) n++; });
@@ -48,6 +53,11 @@ export default [
       for (const [age, want] of Object.entries(SKINS)) {
         const tower = TowerMesh('player', Number(age));
         t.assert(`age ${age} shell wears ${want}`, hasSkin(tower, want), `age=${age}`);
+        tower.dispose();
+      }
+      for (const age of [1, 2]) {
+        const tower = TowerMesh('player', age);
+        t.assert(`age ${age} shell uses authored PBR`, hasSurface(tower, age), `age=${age}`);
         tower.dispose();
       }
     },

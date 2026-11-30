@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../simulation/rng.js';
 import { pbr, glowMat, glowSprite, solidify, disposeDeep, jitterGeo, rockMat, mottleGeo, mergeStatic } from '../core/pbr.js';
+import { surfaceMaterial } from '../materials/age-surface.js';
 
 // Castle Age backdrop: a moonlit fortress on the horizon, rolling dark
 // hills, broadleaf trees, braziers along the lane, grey boulders, grass
@@ -234,8 +235,8 @@ function castleTower(r, h, stone, stoneDk, roofM) {
 
 function castleBackdrop() {
   const g = new THREE.Group();
-  const stone = pbr(KEEP_STONE, 0.95);
-  const stoneDk = pbr(KEEP_STONE_DK, 0.95);
+  const stone = surfaceMaterial(1, KEEP_STONE, 0.95);
+  const stoneDk = surfaceMaterial(1, KEEP_STONE_DK, 0.95);
   const roofM = pbr(KEEP_ROOF, 0.8);
   const wall = new THREE.Mesh(new THREE.BoxGeometry(16, 4.5, 1.6), stone);
   wall.position.y = 2.25;
@@ -344,7 +345,7 @@ function cypress(rng) {
 
 function villa() {
   const g = new THREE.Group();
-  const wallM = pbr(VILLA, 0.95);
+  const wallM = surfaceMaterial(2, VILLA, 0.95);
   const body = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 5), wallM);
   body.position.y = 1.5;
   g.add(body);
@@ -386,7 +387,7 @@ function campanile() {
 function renaissanceBackdrop() {
   const g = new THREE.Group();
   for (const [w, x, z] of [[5, -8.5, 0.5], [4, 8.5, 0.5], [6, 13.5, -1]]) {
-    const house = new THREE.Mesh(new THREE.BoxGeometry(w, 2.6, 4), pbr(VILLA, 0.95));
+    const house = new THREE.Mesh(new THREE.BoxGeometry(w, 2.6, 4), surfaceMaterial(2, VILLA, 0.95));
     house.position.set(x, 1.3, z);
     g.add(house);
     const roof = new THREE.Mesh(new THREE.CylinderGeometry(0.01, w * 0.42, 1.6, 4, 1),
