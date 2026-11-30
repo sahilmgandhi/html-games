@@ -1,0 +1,17 @@
+Modern Soldier
+==============
+
+Source asset: Soldier (rigged)
+Source page: https://grab3d.com/models/characters/soldier/
+Download: https://grab3d.com/dl/soldier-rigged/soldier-rigged.glb
+Publisher: Grab3D
+License: CC0 1.0 Universal (public domain)
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Origin disclosure from the source LICENSE.txt:
+AI-assisted. Base mesh and textures generated with an AI image-to-3D tool (Meshy), then cleaned up, scaled, textured and checked in Blender. Skeleton, skinning and the walk and run clips were added automatically with Meshy Auto-Rig.
+
+Local optimization:
+- Welded vertices and simplified to 22,314 triangles with glTF-Transform 4.5.1 (meshoptimizer).
+- Resized base color, normal, and metallic-roughness textures to 1024x1024.
+- Pruned unused data; retained the humanoid rig and walk/run clips.

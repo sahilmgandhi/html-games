@@ -14,6 +14,7 @@ import { CONFIG, toMeters } from '../simulation/config.js';
 import { Unit } from '../simulation/entities.js';
 import { UnitMesh } from '../units/units.js';
 import { loadQuatCastOnce, getQuatTemplates } from '../units/gltf-cast.js';
+import { getModernSoldierTemplate } from '../units/modern-soldier.js';
 import { BaseMesh } from '../bases/bases.js';
 import { TurretMesh } from '../turrets/turrets.js';
 import { TowerMesh } from '../turrets/tower.js';
@@ -80,6 +81,7 @@ export function attachBattleView(game, sim, fx, opts = {}) {
   // are swapped to skeletal meshes on arrival (quatSwap in update).
   // A failed fetch simply keeps the procedural rigs.
   let quatSwapped = false;
+  let modernSwapped = false;
   loadQuatCastOnce();
 
   // Rebuild one side's base mesh for its new age (keep position, HP, damage).
@@ -340,6 +342,12 @@ export function attachBattleView(game, sim, fx, opts = {}) {
       quatSwapped = true;
       for (const [id, w] of units) {
         if (w.ageIndex <= 4) { scene.remove(w.mesh); w.dispose(); units.delete(id); }
+      }
+    }
+    if (!modernSwapped && getModernSoldierTemplate()) {
+      modernSwapped = true;
+      for (const [id, w] of units) {
+        if (w.ageIndex === 3) { scene.remove(w.mesh); w.dispose(); units.delete(id); }
       }
     }
     syncMap(units, sim.units, (e) => {

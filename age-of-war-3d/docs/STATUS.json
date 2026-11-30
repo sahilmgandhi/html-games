@@ -51,7 +51,7 @@
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
     "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 4, "composition": 6, "photoreal": 4 },
-    "by_age_photoreal": { "stone": 4, "castle": 3, "renaissance": 4, "modern": 3, "future": 4 },
+    "by_age_photoreal": { "stone": 4, "castle": 3, "renaissance": 4, "modern": 5, "future": 4 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
       "Castle and Future retain their night identities, with clearer midfield combat than the baseline.",
@@ -115,6 +115,15 @@
         "shots/phase4/iteration1/future-live.png"
       ],
       "result": "Five strict 1920x1080 live-camera captures: 0 errors. Treelines move farther behind combat, Modern/Future towers frame the periphery instead of the melee, the Renaissance campanile shifts left, and closer fog adds depth without hiding action. Independent review: composition 5→6; no age regressed."
+    },
+    "modern_cc0_soldier": {
+      "captures": [
+        "shots/phase5/iteration1/infantry-final-armed.png",
+        "shots/phase5/iteration1/verify-live-battle.png",
+        "shots/phase5/iteration1/verify-battle-motion-sheet.png",
+        "shots/phase5/iteration1/verify-gallery-motion-sheet.png"
+      ],
+      "result": "Uncommitted pilot: CC0 Grab3D soldier optimized to 22,314 tris / 1.84MB with 1K PBR maps and Walk/Run clips. Modern infantry/commander render at 2.15m/2.3m with rifle prop, muzzle FX, hit flash, procedural attack/death, team tint and gold hero trim; Quat/procedural casts remain fallback. 775/775 3D asserts and 156/156 original asserts pass; strict live 1920x1080 capture: 0 errors, 57fps, 435 draw calls, 51k triangles. Modern photoreal 3→5 from authored infantry PBR; overall remains gated by other ages' low-poly casts."
     }
   },
   "completed_ages": {
@@ -250,7 +259,8 @@
     "loop_towers": "heater shield w/ emblem device + timber bond-beams on shared tower; trim/banner readability kept post-ring-removal",
     "loop_turrets": "shared turretYaw aim, muzzle-parented flash, pending-fire flush, rippling pennon per rig",
     "loop_env": "mesa talus skirts, tree under-skirts (araucaria/broadleaf/cypress), lane-edge borders, pebbles 220->260 tufts 260->320",
-    "attack_recovery": "unique authored attack clips play once and hold their terminal pose until cooldown end; locomotion/idle aliases continue looping"
+    "attack_recovery": "unique authored attack clips play once and hold their terminal pose until cooldown end; locomotion/idle aliases continue looping",
+    "modern_cc0_soldier": "phase 5 pilot: CC0 Grab3D rigged soldier (22,314 tris, 1K PBR, Walk/Run) drives Modern infantry + commander with rifle prop/FX/fallback; 775+156 green, strict live 57fps 0 errors"
   },
   "playthroughs": {
     "castle": "PASS: evolve->1, Swordsman/Archer/Knight/Paladin, Catapult/Fire/Oil (slots), mine+barracks, Arrow Volley fired; 0 errors",

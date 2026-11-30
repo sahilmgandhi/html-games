@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { UnitMesh } from '../units/units.js';
 import { getQuatTemplates } from '../units/gltf-cast.js';
+import { getModernSoldierTemplate } from '../units/modern-soldier.js';
 import { TurretMesh } from '../turrets/turrets.js';
 import { TowerMesh } from '../turrets/tower.js';
 import { BaseMesh } from '../bases/bases.js';
@@ -28,6 +29,7 @@ export function runShowcase(game) {
   let staged = [];
   let focusables = [];
   let quatSwapped = false;
+  let modernSwapped = false;
   let fireT = 0;
   const player = createPhasePlayer();
   const canvas = document.getElementById('gameCanvas');
@@ -111,6 +113,7 @@ export function runShowcase(game) {
       focusables.push(um.mesh);
     });
     quatSwapped = !!getQuatTemplates();
+    modernSwapped = !!getModernSoldierTemplate();
     window.__galleryUnits = lineup;
     return lineup;
   }
@@ -273,7 +276,8 @@ export function runShowcase(game) {
 
   // walk 3s -> attack 2s -> idle 2s, looping so every clip shows.
   game.onUpdate((dt) => {
-    if (cat === 'units' && !quatSwapped && getQuatTemplates()) build();
+    if (cat === 'units' && ((!quatSwapped && getQuatTemplates())
+      || (!modernSwapped && getModernSoldierTemplate()))) build();
     const before = player.phase;
     player.update(dt);
     if (player.phase !== before && player.phase === 1) triggerAttack();

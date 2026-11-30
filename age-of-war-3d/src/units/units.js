@@ -4,6 +4,7 @@ import {
   pbr, basic, glowMat, solidify, cloneMats, makeHpBar, emblemTexture, disposeDeep, SIDE_ACCENT, skinMat, clothMat, furMat, FLASH_HEX, FLASH_PEAK, mergeStatic,
 } from '../core/pbr.js';
 import { getQuatTemplates, quatRoleFor, QuatUnitMesh, ensureQuatLoaded } from './gltf-cast.js';
+import { getModernSoldierTemplate, ensureModernSoldierLoaded, ModernSoldierMesh } from './modern-soldier.js';
 
 // Procedural units, Clash-Royale chunky style, one builder set per age
 // (Stone: clubman/slinger/dino-rider/shaman; Castle: swordsman/archer/
@@ -1119,6 +1120,11 @@ export function UnitMesh(entity, ageIndex) {
   // loads the cast without its own wiring.
   ensureQuatLoaded();
   const quat = age <= 4 ? getQuatTemplates() : null;
+  if (age === 3 && (entity.isHero || entity.type === 'ranged')) {
+    ensureModernSoldierLoaded();
+    const modern = getModernSoldierTemplate();
+    if (modern && quat) return ModernSoldierMesh(entity, modern, quat.akProp);
+  }
   if (quat) return QuatUnitMesh(entity, quatRoleFor(entity, age), quat);
   const accent = SIDE_ACCENT[entity.side] || SIDE_ACCENT.player;
   const rig = entity.isHero ? (HEROES[age] || buildShaman)(accent)
