@@ -100,8 +100,8 @@ function coverAge(sim, age, dt, keep = () => {}) {
   if (!finiteState(sim)) find('high', `non-finite state (${tag})`, `soak age ${age}: coverage schedule`, 'all state finite', 'NaN in gold/xp/hp/x');
 }
 
-function runMatch(seed) {
-  const sim = new BattleSim({ seed, autoAI: true, autoPlayer: false });
+function runMatch(seed, difficulty = 0) {
+  const sim = new BattleSim({ seed, difficulty, autoAI: true, autoPlayer: false });
   const dt = 0.25;
   const agesCovered = [];
   const topUp = () => {
@@ -139,22 +139,38 @@ function runMatch(seed) {
       sim.update(dt);
       guard++;
     }
-    const match = { seed, winner: sim.winner, gameOver: sim.gameOver, agesCovered };
+    const match = { seed, difficulty, winner: sim.winner, gameOver: sim.gameOver, agesCovered };
     if (!sim.gameOver) find('medium', `match never resolves (seed ${seed})`, 'soak: evolve-capped run to cap', 'gameOver with a winner', `ages ${agesCovered}`);
     // Chrome sweep basics on a live sim.
-    const live = new BattleSim({ seed, autoAI: false });
+    const live = new BattleSim({ seed, difficulty, autoAI: false });
     grant(live);
     live.spawnUnit(0);
     live.paused = true;
     const gt = live.gameTime;
     live.update(1);
-    if (live.gameTime !== gt) find('medium', `pause does not halt (seed ${seed})`, 'soak: pause, step 1s', 'gameTime frozen', `advanced ${live.gameTime - gt}`);
+    if (live.gameTime !== gt) find('medium', `pause does not halt (seed ${seed}, difficulty ${difficulty})`, 'soak: pause, step 1s', 'gameTime frozen', `advanced ${live.gameTime - gt}`);
     live.paused = false;
     live.playerBase.hp = 0;
     live.update(1 / 60);
-    if (!(live.gameOver && live.winner === 'enemy')) find('high', `base fall ends nothing (seed ${seed})`, 'soak: zero player base HP', 'gameOver, enemy wins', `over=${live.gameOver}`);
+    if (!(live.gameOver && live.winner === 'enemy')) find('high', `base fall ends nothing (seed ${seed}, difficulty ${difficulty})`, 'soak: zero player base HP', 'gameOver, enemy wins', `over=${live.gameOver}`);
     live.restart();
-    if (live.gameOver || live.units.length !== 0) find('medium', `restart leaves stale match (seed ${seed})`, 'soak: restart after game over', 'fresh match, no units', `over=${live.gameOver} units=${live.units.length}`);
+    if (live.gameOver || live.units.length !== 0) find('medium', `restart leaves stale match (seed ${seed}, difficulty ${difficulty})`, 'soak: restart after game over', 'fresh match, no units', `over=${live.gameOver} units=${live.units.length}`);
+    grant(live);
+    live.xp = RICH;
+    act(live, { type: 'special' });
+    live.restart();
+    if (live.specialAnim) find('medium', `restart leaks special (seed ${seed}, difficulty ${difficulty})`, 'soak: restart during special', 'special cleared', 'specialAnim remains');
+    for (let i = 0; i < 40; i++) {
+      grant(live);
+      act(live, { type: 'spawn-unit', index: i % CONFIG.AGES[0].units.length });
+      act(live, { type: 'upgrade-unit', index: i % CONFIG.AGES[0].units.length });
+      if (i % 10 === 0) act(live, { type: 'special' });
+      live.update(1 / 60);
+    }
+    live.paused = true;
+    live.update(1);
+    live.restart();
+    if (!finiteState(live)) find('high', `rapid actions corrupt state (seed ${seed}, difficulty ${difficulty})`, 'soak: 40 rapid actions, pause, restart', 'finite state', 'NaN found');
     return match;
   } catch (e) {
     find('crash', `match throws (seed ${seed})`, 'soak: full evolve run', 'no exceptions', String(e?.message || e));
@@ -162,7 +178,7 @@ function runMatch(seed) {
   }
 }
 
-const matches = seeds.map(runMatch);
+const matches = CONFIG.DIFFICULTIES.flatMap((d, difficulty) => seeds.map((seed) => runMatch(seed, difficulty)));
 if (process.env.SOAK_SELF_TEST) find('low', 'soak self-test probe', 'soak --self-test', 'filing path works', 'probe entry');
 
 // File new findings to docs/BUGS.json (dedupe by title, never auto-close).
