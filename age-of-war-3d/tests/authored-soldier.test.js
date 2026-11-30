@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ModernSoldierMesh } from '../src/units/modern-soldier.js';
+import { AuthoredSoldierMesh } from '../src/units/authored-soldier.js';
 
 function fakeEntity(over = {}) {
   return {
@@ -38,7 +38,7 @@ export default [
   {
     name: 'Modern soldier converts centimeter rig units once',
     run(t) {
-      const um = ModernSoldierMesh(fakeEntity(), template());
+      const um = AuthoredSoldierMesh(fakeEntity(), template(), { targetH: 2.15 });
       const body = um.mesh.children[0];
       body.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(body);
@@ -55,7 +55,7 @@ export default [
     name: 'Modern soldier fires, flashes and settles into death without missing clips',
     run(t) {
       const rifle = { object: new THREE.Group() };
-      const um = ModernSoldierMesh(fakeEntity(), template(), rifle);
+      const um = AuthoredSoldierMesh(fakeEntity(), template(), { targetH: 2.15 }, rifle);
       um.update(1 / 60, fakeEntity({ attackCooldown: 0.3 }));
       t.assert('attack works without authored attack clip', um.currentClip === 'attack', um.currentClip);
       t.assert('attack spawns muzzle flash and tracer',

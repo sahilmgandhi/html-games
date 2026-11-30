@@ -51,7 +51,7 @@
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
     "scores": { "silhouette": 6, "materials": 4, "lighting": 4, "animation": 5, "effects": 4, "composition": 6, "photoreal": 4 },
-    "by_age_photoreal": { "stone": 4, "castle": 3, "renaissance": 4, "modern": 5, "future": 4 },
+    "by_age_photoreal": { "stone": 5, "castle": 3, "renaissance": 4, "modern": 5, "future": 4 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
       "Castle and Future retain their night identities, with clearer midfield combat than the baseline.",
@@ -123,7 +123,15 @@
         "shots/phase5/iteration1/verify-battle-motion-sheet.png",
         "shots/phase5/iteration1/verify-gallery-motion-sheet.png"
       ],
-      "result": "Uncommitted pilot: CC0 Grab3D soldier optimized to 22,314 tris / 1.84MB with 1K PBR maps and Walk/Run clips. Modern infantry/commander render at 2.15m/2.3m with rifle prop, muzzle FX, hit flash, procedural attack/death, team tint and gold hero trim; Quat/procedural casts remain fallback. 775/775 3D asserts and 156/156 original asserts pass; strict live 1920x1080 capture: 0 errors, 57fps, 435 draw calls, 51k triangles. Modern photoreal 3→5 from authored infantry PBR; overall remains gated by other ages' low-poly casts."
+      "result": "CC0 Grab3D soldier optimized to 22,314 tris / 1.84MB with 1K PBR maps and Walk/Run clips. Modern infantry/commander use the shared authored wrapper with rifle prop, muzzle FX, hit flash, procedural attack/death, team tint and gold hero trim; Quat/procedural casts remain fallback. 775/775 3D asserts and 156/156 original asserts pass; strict live 1920x1080 capture: 0 errors, 57fps, 435 draw calls, 51k triangles. Modern photoreal 3→5 from authored infantry PBR."
+    },
+    "stone_authored_cast": {
+      "captures": [
+        "shots/phase5/iteration1/stone-authored-gallery.png",
+        "shots/phase5/iteration1/stone-authored-battle.png",
+        "shots/phase5/iteration1/stone-authored-motion-sheet.png"
+      ],
+      "result": "Shared role-configured authored GLB wrapper replaces the Modern-only path. Stone clubman/hero use a CC0 Viking optimized to 22,417 tris / 1.1MB with 1K PBR and Walk/Run; Quat/procedural casts remain fallback. 777/777 3D asserts and 156/156 original asserts pass; strict gallery 0 errors 60fps 347 calls, live battle 0 errors 61fps 131 calls. Stone photoreal 4→5."
     }
   },
   "completed_ages": {

@@ -13,8 +13,8 @@ import * as THREE from 'three';
 import { CONFIG, toMeters } from '../simulation/config.js';
 import { Unit } from '../simulation/entities.js';
 import { UnitMesh } from '../units/units.js';
-import { loadQuatCastOnce, getQuatTemplates } from '../units/gltf-cast.js';
-import { getModernSoldierTemplate } from '../units/modern-soldier.js';
+import { loadQuatCastOnce, getQuatTemplates, quatRoleFor } from '../units/gltf-cast.js';
+import { AUTHORED_ROLES, getAuthoredTemplate } from '../units/authored-soldier.js';
 import { BaseMesh } from '../bases/bases.js';
 import { TurretMesh } from '../turrets/turrets.js';
 import { TowerMesh } from '../turrets/tower.js';
@@ -81,7 +81,7 @@ export function attachBattleView(game, sim, fx, opts = {}) {
   // are swapped to skeletal meshes on arrival (quatSwap in update).
   // A failed fetch simply keeps the procedural rigs.
   let quatSwapped = false;
-  let modernSwapped = false;
+  const authoredSwapped = new Set();
   loadQuatCastOnce();
 
   // Rebuild one side's base mesh for its new age (keep position, HP, damage).
@@ -344,15 +344,18 @@ export function attachBattleView(game, sim, fx, opts = {}) {
         if (w.ageIndex <= 4) { scene.remove(w.mesh); w.dispose(); units.delete(id); }
       }
     }
-    if (!modernSwapped && getModernSoldierTemplate()) {
-      modernSwapped = true;
+    for (const role of AUTHORED_ROLES) {
+      if (authoredSwapped.has(role) || !getAuthoredTemplate(role)) continue;
+      authoredSwapped.add(role);
       for (const [id, w] of units) {
-        if (w.ageIndex === 3) { scene.remove(w.mesh); w.dispose(); units.delete(id); }
+        if (quatRoleFor(w.ref, w.ageIndex) === role) {
+          scene.remove(w.mesh); w.dispose(); units.delete(id);
+        }
       }
     }
     syncMap(units, sim.units, (e) => {
       const um = UnitMesh(e, e.ageIndex);
-      return { mesh: um.mesh, dispose: () => um.dispose(), update: (d) => um.update(d, e), ageIndex: e.ageIndex };
+      return { mesh: um.mesh, dispose: () => um.dispose(), update: (d) => um.update(d, e), ageIndex: e.ageIndex, ref: e };
     });
     syncMap(turrets, sim.turrets, (e) => {
       const tm = TurretMesh(e, e.ageIndex, towers[e.side]?.mount(e.slotIndex));

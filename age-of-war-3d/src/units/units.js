@@ -3,8 +3,8 @@ import { toMeters } from '../simulation/config.js';
 import {
   pbr, basic, glowMat, solidify, cloneMats, makeHpBar, emblemTexture, disposeDeep, SIDE_ACCENT, skinMat, clothMat, furMat, FLASH_HEX, FLASH_PEAK, mergeStatic,
 } from '../core/pbr.js';
+import { getAuthoredTemplate, getAuthoredSpec, ensureAuthoredLoaded, AuthoredSoldierMesh } from './authored-soldier.js';
 import { getQuatTemplates, quatRoleFor, QuatUnitMesh, ensureQuatLoaded } from './gltf-cast.js';
-import { getModernSoldierTemplate, ensureModernSoldierLoaded, ModernSoldierMesh } from './modern-soldier.js';
 
 // Procedural units, Clash-Royale chunky style, one builder set per age
 // (Stone: clubman/slinger/dino-rider/shaman; Castle: swordsman/archer/
@@ -1114,18 +1114,17 @@ const HEROES = { 0: buildShaman, 1: buildPaladin, 2: buildWarEngineer, 3: buildC
 export function UnitMesh(entity, ageIndex) {
   // Unknown ages reuse the Stone rigs so evolve never renders a missing mesh.
   const age = BUILDERS[ageIndex] ? ageIndex : 0;
-  // Stone + castle + renaissance + modern pilot: vendored CC0 skeletal cast once loaded, with the
-  // procedural rigs as the fallback until the fetch lands (and in tests).
-  // The kick is here so every covered-age render path (battle, showcases)
-  // loads the cast without its own wiring.
+  // Authored CC0 GLB casts load per role; Quat and procedural rigs remain fallbacks.
   ensureQuatLoaded();
   const quat = age <= 4 ? getQuatTemplates() : null;
-  if (age === 3 && (entity.isHero || entity.type === 'ranged')) {
-    ensureModernSoldierLoaded();
-    const modern = getModernSoldierTemplate();
-    if (modern && quat) return ModernSoldierMesh(entity, modern, quat.akProp);
+  const role = quatRoleFor(entity, age);
+  const authoredSpec = getAuthoredSpec(role);
+  if (authoredSpec) {
+    ensureAuthoredLoaded(role);
+    const authored = getAuthoredTemplate(role);
+    if (authored && quat) return AuthoredSoldierMesh(entity, authored, authoredSpec, authoredSpec.rifle ? quat[authoredSpec.rifle] : null);
   }
-  if (quat) return QuatUnitMesh(entity, quatRoleFor(entity, age), quat);
+  if (quat) return QuatUnitMesh(entity, role, quat);
   const accent = SIDE_ACCENT[entity.side] || SIDE_ACCENT.player;
   const rig = entity.isHero ? (HEROES[age] || buildShaman)(accent)
     : ((BUILDERS[age] || BUILDERS[0])[entity.type] || buildClubman)(accent);

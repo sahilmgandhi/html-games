@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { toMeters } from '../simulation/config.js';
 import {
@@ -7,29 +8,52 @@ import {
   FLASH_HEX, FLASH_PEAK,
 } from '../core/pbr.js';
 
-let activeTemplate = null;
-let loadPromise = null;
+const AUTHORED_SPEC = {
+  clubman: { url: 'assets/stone/viking.glb', targetH: 2.1 },
+  hero: { url: 'assets/stone/viking.glb', targetH: 2.4 * 1.18, hero: true },
+  swordsman: { url: 'assets/castle/knight.glb', targetH: 2.15 },
+  paladin: { url: 'assets/castle/knight.glb', targetH: 2.5 * 1.18, hero: true },
+  dueler: { url: 'assets/renaissance/pirate.glb', targetH: 2.1 },
+  musketeer: { url: 'assets/renaissance/pirate.glb', targetH: 2.15, rifle: 'akProp' },
+  cannoneer: { url: 'assets/renaissance/pirate.glb', targetH: 2.2 },
+  engineer: { url: 'assets/renaissance/pirate.glb', targetH: 2.6 * 1.18, hero: true },
+  meleeinf: { url: 'assets/modern/soldier.glb', targetH: 2.15 },
+  infantry: { url: 'assets/modern/soldier.glb', targetH: 2.15, rifle: 'akProp' },
+  commander: { url: 'assets/modern/soldier.glb', targetH: 2.3 * 1.18, hero: true },
+  godsblade: { url: 'assets/future/robot.glb', targetH: 2.3 },
+  blaster: { url: 'assets/future/alien.glb', targetH: 2.15 },
+  warmachine: { url: 'assets/future/scifi.glb', targetH: 2.6 },
+  supersoldier: { url: 'assets/future/scifi.glb', targetH: 2.8 },
+  titan: { url: 'assets/future/scifi.glb', targetH: 3.0 * 1.18, hero: true },
+};
+export const AUTHORED_ROLES = Object.keys(AUTHORED_SPEC);
 
-export function setModernSoldierTemplate(template) { activeTemplate = template; }
-export function getModernSoldierTemplate() { return activeTemplate; }
+const templates = new Map();
+const loadPromises = new Map();
 
-export function loadModernSoldierOnce() {
-  if (!loadPromise) {
-    loadPromise = new GLTFLoader().loadAsync('assets/modern/soldier.glb').then((gltf) => {
-      activeTemplate = { object: gltf.scene, clips: new Map(gltf.animations.map((c) => [c.name, c])) };
-      if (typeof window !== 'undefined') window.__modernSoldierLoaded = true;
-      return activeTemplate;
-    }, () => {
-      if (typeof window !== 'undefined') window.__modernSoldierLoaded = false;
-      return null;
-    });
-  }
-  return loadPromise;
+export function setAuthoredTemplate(role, template) { templates.set(role, template); }
+export function getAuthoredTemplate(role) { return templates.get(role) || null; }
+export function getAuthoredSpec(role) { return AUTHORED_SPEC[role] || null; }
+
+export function loadAuthoredOnce(role) {
+  const spec = AUTHORED_SPEC[role];
+  if (!spec || loadPromises.has(role)) return loadPromises.get(role) || Promise.resolve(null);
+  const promise = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(spec.url).then((gltf) => {
+    const template = { object: gltf.scene, clips: new Map(gltf.animations.map((c) => [c.name, c])) };
+    templates.set(role, template);
+    if (typeof window !== 'undefined') window[`__authored_${role}_loaded`] = true;
+    return template;
+  }, () => {
+    if (typeof window !== 'undefined') window[`__authored_${role}_loaded`] = false;
+    return null;
+  });
+  loadPromises.set(role, promise);
+  return promise;
 }
 
-export function ensureModernSoldierLoaded() {
-  if (activeTemplate || typeof fetch === 'undefined') return;
-  loadModernSoldierOnce();
+export function ensureAuthoredLoaded(role) {
+  if (templates.has(role) || typeof fetch === 'undefined') return;
+  loadAuthoredOnce(role);
 }
 
 function skinnedBounds(root) {
@@ -44,15 +68,14 @@ function skinnedBounds(root) {
   return box;
 }
 
-export function ModernSoldierMesh(entity, template, rifleTemplate = null) {
+export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null) {
   const mesh = new THREE.Group();
   const body = SkeletonUtils.clone(template.object);
   body.rotation.y = Math.PI / 2;
   const rawBox = skinnedBounds(body);
   const unitScale = body.getObjectByName('Armature')?.scale.x || 1;
   const rawHeight = Math.max(0.001, (rawBox.max.y - rawBox.min.y) * unitScale);
-  const heroS = entity.isHero ? 1.18 : 1;
-  const targetHeight = (entity.isHero ? 2.3 : 2.15) * heroS;
+  const targetHeight = spec.targetH;
   const bodyScale = targetHeight / rawHeight;
   body.scale.setScalar(bodyScale);
   body.position.y -= rawBox.min.y * unitScale * bodyScale;
