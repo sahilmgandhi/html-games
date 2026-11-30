@@ -102,7 +102,7 @@ export function AuthoredSoldierMesh(entity, template, spec, rifleTemplate = null
     gunRest = gunProp.position.clone();
   }
 
-  const bar = makeHpBar(entity.isHero ? 1.8 : 1.3);
+  const bar = makeHpBar(entity.isHero ? 1.8 : 1.3, entity.side);
   bar.sprite.position.y = targetHeight + 0.35;
   bar.sprite.visible = false;
   mesh.add(bar.sprite);

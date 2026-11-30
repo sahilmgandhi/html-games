@@ -394,7 +394,7 @@ export const SIDE_ACCENT = {
 // Floating HP bar billboard. set(frac) redraws only on visible change.
 // 256x32 canvas with an iron border and segmented fill so the bar stays
 // crisp at close camera range instead of smearing like the old 64x10.
-export function makeHpBar(width = 1.4) {
+export function makeHpBar(width = 1.4, side = 'player') {
   const W = 256;
   const H = 32;
   const c = document.createElement('canvas');
@@ -433,6 +433,15 @@ export function makeHpBar(width = 1.4) {
         const x = 8 + Math.round((inner * i) / 12);
         g.fillRect(x - 1, 8, 2, H - 16);
       }
+      g.beginPath();
+      if (side === 'player') {
+        g.moveTo(16, 5); g.lineTo(23, 16); g.lineTo(16, 27); g.lineTo(9, 16);
+      } else {
+        g.moveTo(8, 7); g.lineTo(24, 7); g.lineTo(16, 27);
+      }
+      g.closePath();
+      g.fillStyle = '#f5f0e6'; g.fill();
+      g.strokeStyle = '#000000'; g.lineWidth = 2; g.stroke();
       tex.needsUpdate = true;
     },
   };

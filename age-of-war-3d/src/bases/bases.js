@@ -736,7 +736,7 @@ export function BaseMesh(side, ageIndex) {
   mesh.add(inner.group);
 
   // HP bar rides over the stronghold, Clash-style
-  const bar = makeHpBar(4.2);
+  const bar = makeHpBar(4.2, side);
   bar.sprite.position.y = 8.4;
   bar.set(1);
   mesh.add(bar.sprite);

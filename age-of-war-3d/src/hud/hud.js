@@ -26,6 +26,7 @@ export class HUD {
         <button class="aow-res aow-mini" data-act="pause" title="Pause (P)">PAUSE</button>
         <button class="aow-res aow-mini" data-act="difficulty" title="Cycle difficulty (restarts match)"></button>
         <button class="aow-res aow-mini" data-act="bot" title="Spectate: bot plays blue"></button>
+        <button class="aow-res aow-mini" data-act="settings" title="Settings and key bindings">⚙</button>
       </div>
       <div class="aow-bottombar">
         <div class="aow-row" data-f="row1">
@@ -46,10 +47,30 @@ export class HUD {
     this._upgBtns = [];
     this._lastAge = -1;
     this._lastRow2Sig = '';
+    this._remap = null;
+    const defaults = { unit1: '1', unit2: '2', unit3: '3', unit4: '4', hero: 'h', evolve: 'e', special: 'q', mine: 'b', barracks: 'n', speed: 't', pause: 'p' };
+    let stored = {};
+    try { stored = JSON.parse(localStorage.getItem('aow3d-settings') || '{}'); } catch {}
+    this.keys = { ...defaults, ...(stored.keys || {}) };
+    this.audioPrefs = { music: stored.music !== false, sfx: stored.sfx !== false };
 
     this.el.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-act],[data-unit],[data-turret],[data-sell],[data-building],[data-upgrade],[data-speed]');
+      const btn = e.target.closest('[data-act],[data-unit],[data-turret],[data-sell],[data-building],[data-upgrade],[data-speed],[data-remap],[data-pref]');
       if (!btn || btn.disabled) return;
+      if (btn.dataset.remap) {
+        this._remap = btn.dataset.remap;
+        btn.textContent = `Press a key for ${this._remap}`;
+        return;
+      }
+      if (btn.dataset.pref) {
+        this.audioPrefs[btn.dataset.pref] = !this.audioPrefs[btn.dataset.pref];
+        this._saveSettings();
+        this._emit({ type: btn.dataset.pref === 'music' ? 'set-music' : 'set-sfx', enabled: this.audioPrefs[btn.dataset.pref] });
+        this._showSettings();
+        return;
+      }
+      if (btn.dataset.act === 'settings') { this._showSettings(); return; }
+      if (btn.dataset.act === 'close-settings') { this._f.overlay.style.display = 'none'; this._f.overlay.innerHTML = ''; return; }
       if (btn.dataset.unit !== undefined) {
         this._emit({ type: 'spawn-unit', index: Number(btn.dataset.unit) });
       } else if (btn.dataset.upgrade !== undefined) {
@@ -85,29 +106,54 @@ export class HUD {
 
     this._onKey = (e) => {
       if (e.repeat) return;
-      // Never steal keys from text inputs; Space on a focused button would
-      // otherwise fire both the native click and our hotkey (double action).
+      if (this._remap) {
+        e.preventDefault();
+        if (e.key === 'Escape') this._showSettings();
+        else {
+          this.keys[this._remap] = e.key.toLowerCase();
+          this._saveSettings();
+          this._showSettings();
+        }
+        return;
+      }
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
+      if (this._f.overlay.querySelector('.aow-settings')) return;
       if (e.key === ' ') e.preventDefault();
       const k = e.key.toLowerCase();
-      if (k >= '1' && k <= '4') {
-        const index = Number(k) - 1;
-        if (index < this._unitBtns.length) {
-          this._emit({ type: 'spawn-unit', index });
-        } else {
-          this._flashHint(`No unit ${k} in this age`);
-        }
+      const action = Object.entries(this.keys).find(([, key]) => key === k)?.[0];
+      if (action?.startsWith('unit')) {
+        const index = Number(action.slice(-1)) - 1;
+        if (index < this._unitBtns.length) this._emit({ type: 'spawn-unit', index });
+        else this._flashHint(`No unit ${k} in this age`);
       }
-      else if (k === 'h') this._emit({ type: 'spawn-hero' });
-      else if (k === 'e') this._emit({ type: 'evolve' });
-      else if (k === 'q' || k === ' ') this._emit({ type: 'special' });
-      else if (k === 'b') this._emit({ type: 'buy-building', index: 0 });
-      else if (k === 'n') this._emit({ type: 'buy-building', index: 1 });
-      else if (k === 't') this._emit({ type: 'cycle-speed' });
-      else if (k === 'p' || k === 'escape') this._emit({ type: 'toggle-pause' });
+      else if (action === 'hero') this._emit({ type: 'spawn-hero' });
+      else if (action === 'evolve') this._emit({ type: 'evolve' });
+      else if (action === 'special' || k === ' ') this._emit({ type: 'special' });
+      else if (action === 'mine') this._emit({ type: 'buy-building', index: 0 });
+      else if (action === 'barracks') this._emit({ type: 'buy-building', index: 1 });
+      else if (action === 'speed') this._emit({ type: 'cycle-speed' });
+      else if (action === 'pause' || k === 'escape') this._emit({ type: 'toggle-pause' });
     };
     window.addEventListener('keydown', this._onKey);
+  }
+
+  _saveSettings() {
+    try { localStorage.setItem('aow3d-settings', JSON.stringify({ keys: this.keys, ...this.audioPrefs })); } catch {}
+  }
+
+  _showSettings() {
+    this._remap = null;
+    const rows = Object.entries(this.keys).map(([action, key]) =>
+      `<button class="aow-btn aow-small" data-remap="${action}">${action}: ${key}</button>`).join('');
+    this._f.overlay.style.display = 'flex';
+    this._f.overlay.innerHTML = `<div class="aow-panel aow-settings">
+      <h1>SETTINGS</h1>
+      <div class="aow-settings-grid">${rows}</div>
+      <button class="aow-btn" data-pref="music">Music: ${this.audioPrefs.music ? 'ON' : 'OFF'}</button>
+      <button class="aow-btn" data-pref="sfx">SFX: ${this.audioPrefs.sfx ? 'ON' : 'OFF'}</button>
+      <button class="aow-btn" data-act="close-settings">Close</button>
+    </div>`;
   }
 
   // Transient feedback for rejected hotkeys; the next update() restores the
@@ -147,7 +193,7 @@ export class HUD {
       b.className = 'aow-card';
       b.dataset.unit = String(i);
       b.title = u.tooltip || u.name;
-      b.innerHTML = `<span class="aow-card-key">${u.hotkey || i + 1}</span>
+      b.innerHTML = `<span class="aow-card-key">${this.keys[`unit${i + 1}`] || u.hotkey || i + 1}</span>
         <span class="aow-card-name">${u.name}</span>
         <span class="aow-card-cost">🪙${u.cost}</span>
         <span class="aow-pips">${'●'.repeat(u.tier)}${'○'.repeat(Math.max(0, u.maxTier - u.tier))}</span>`;
@@ -236,7 +282,7 @@ export class HUD {
     const heroBtn = this.el.querySelector('[data-act="hero"]');
     if (state.hero) {
       const cd = state.hero.cooldownSecs > 0 ? `${state.hero.cooldownSecs}s` : `🪙${state.hero.cost}`;
-      heroBtn.innerHTML = `<span class="aow-card-key">${state.hero.hotkey || 'H'}</span>
+      heroBtn.innerHTML = `<span class="aow-card-key">${this.keys.hero.toUpperCase()}</span>
         <span class="aow-card-name">${state.hero.name}</span>
         <span class="aow-card-cost">${cd}</span>`;
       heroBtn.disabled = !interactive || !state.hero.affordable;
@@ -247,7 +293,7 @@ export class HUD {
 
     const evoBtn = this.el.querySelector('[data-act="evolve"]');
     if (state.evolve) {
-      evoBtn.innerHTML = `<span class="aow-card-key">E</span>
+      evoBtn.innerHTML = `<span class="aow-card-key">${this.keys.evolve.toUpperCase()}</span>
         <span class="aow-card-name">${state.evolve.label}</span>
         <span class="aow-card-cost">✨${state.evolve.cost}</span>`;
       evoBtn.disabled = !interactive || !state.evolve.affordable;
@@ -258,7 +304,7 @@ export class HUD {
 
     const spBtn = this.el.querySelector('[data-act="special"]');
     if (state.special) {
-      spBtn.innerHTML = `<span class="aow-card-key">Q</span>
+      spBtn.innerHTML = `<span class="aow-card-key">${this.keys.special.toUpperCase()}</span>
         <span class="aow-card-name">${state.special.name}</span>
         <span class="aow-card-cost">${state.special.ready ? 'READY' : state.special.status}</span>`;
       spBtn.disabled = !interactive || !state.special.ready;

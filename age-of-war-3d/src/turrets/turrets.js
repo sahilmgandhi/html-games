@@ -1095,7 +1095,7 @@ export function TurretMesh(turret, ageIndex, anchor) {
   const role = TURRET_ROLES[ageIndex]?.[turret.turretIndex];
 
   const mesh = new THREE.Group();
-  const bar = makeHpBar(1.4);
+  const bar = makeHpBar(1.4, turret.side);
   bar.sprite.visible = false;
   mesh.add(bar.sprite);
 

@@ -768,7 +768,7 @@ export function QuatUnitMesh(entity, role, templates) {
   // Rigid prop parts fuse per joint (local mode) so hand guns, shields and
   // crew-served mounts cost a few calls but keep articulating with bones.
   mergeStatic(mesh, new Set(), { local: true });
-  const bar = makeHpBar(entity.isHero ? 1.8 : 1.3);
+  const bar = makeHpBar(entity.isHero ? 1.8 : 1.3, entity.side);
   bar.sprite.position.y = height * heroS + 0.35;
   bar.sprite.visible = false;
   mesh.add(bar.sprite);

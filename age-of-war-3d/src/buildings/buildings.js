@@ -246,7 +246,7 @@ export function BuildingMesh(building) {
 
   const mesh = new THREE.Group();
   mesh.add(rig.root);
-  const bar = makeHpBar(2.2);
+  const bar = makeHpBar(2.2, building.side);
   bar.sprite.position.y = rig.height + 0.6;
   bar.sprite.visible = false;
   mesh.add(bar.sprite);

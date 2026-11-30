@@ -1137,7 +1137,7 @@ export function UnitMesh(entity, ageIndex) {
   // Rigid rig parts fuse per joint so chunky procedural limbs cost a few
   // calls but keep swinging with their groups.
   mergeStatic(mesh, new Set(), { local: true });
-  const bar = makeHpBar(entity.isHero ? 1.8 : 1.3);
+  const bar = makeHpBar(entity.isHero ? 1.8 : 1.3, entity.side);
   bar.sprite.position.y = rig.height * heroS + 0.35;
   bar.sprite.visible = false;
   mesh.add(bar.sprite);

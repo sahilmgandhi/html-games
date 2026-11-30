@@ -34,6 +34,11 @@ window.__world = { terrain, lighting, environment };
 particles.setCamera(game.camera);
 const hud = new HUD(document.body, game);
 const audio = new AudioManager();
+let audioSettings = {};
+try { audioSettings = JSON.parse(localStorage.getItem('aow3d-settings') || '{}'); } catch {}
+audio.musicEnabled = audioSettings.music !== false;
+audio.sfxEnabled = audioSettings.sfx !== false;
+let audioSuspended = false;
 window.addEventListener('pointerdown', () => {
   audio.init();
   audio.startMusic(0);
@@ -60,6 +65,16 @@ if (!showcase) {
       location.href = toGallery(location.href);
       return;
     }
+    if (action.type === 'set-music' || action.type === 'set-sfx') {
+      if (action.type === 'set-music') {
+        audio.musicEnabled = action.enabled;
+        if (action.enabled) audio.startMusic(sim.currentAge);
+        else audio.stopMusic();
+      } else {
+        audio.sfxEnabled = action.enabled;
+      }
+      return;
+    }
     // Manual play takes over from the spectate bot; the bot toggle, pacing,
     // pause, difficulty and restart leave it alone.
     if (takesOverBot(action)) sim.autoPlayer = false;
@@ -73,7 +88,14 @@ game.onUpdate((dt) => {
   lighting.update(dt);
   environment.update(dt);
   particles.update(dt);
-  hud.update(window.__battle ? window.__battle.hudState() : stubState());
+  const battle = window.__battle;
+  const suspend = !!battle && (battle.paused || battle.gameOver);
+  if (suspend !== audioSuspended) {
+    audioSuspended = suspend;
+    audio.setSuspended(suspend);
+    if (!suspend && battle) audio.startMusic(battle.currentAge);
+  }
+  hud.update(battle ? battle.hudState() : stubState());
 });
 
 // Placeholder state for module showcases (no battle running). Mirrors the
