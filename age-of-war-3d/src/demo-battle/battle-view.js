@@ -22,6 +22,21 @@ import { BuildingMesh } from '../buildings/buildings.js';
 import { ProjectileMesh } from '../projectiles/projectiles.js';
 import { createGoldAggregator } from './gold-agg.js';
 
+const IMPACT_FX = [
+  { speed: 3.2, life: 0.55, up: 2.4, gravity: -8, smoke: '#6a5a44', shockR: 2.6 },
+  { speed: 4.2, life: 0.45, up: 2.8, gravity: -10, smoke: '#5a5a66', shockR: 2.8 },
+  { speed: 5.0, life: 0.4, up: 2.2, gravity: -11, smoke: '#8a8a8a', shockR: 3.2 },
+  { speed: 6.0, life: 0.32, up: 1.8, gravity: -12, smoke: '#7a7a72', shockR: 3.4 },
+  { speed: 5.5, life: 0.38, up: 2.0, gravity: -6, smoke: '#4a4a66', shockR: 3.8 },
+];
+const DEATH_FX = [
+  { speed: 3.8, life: 0.8, up: 3.0, gravity: -7, smoke: '#5a4a3a', shockR: 3.2 },
+  { speed: 4.5, life: 0.7, up: 3.2, gravity: -9, smoke: '#4a4a56', shockR: 3.4 },
+  { speed: 5.2, life: 0.65, up: 2.8, gravity: -10, smoke: '#7a7a7a', shockR: 3.8 },
+  { speed: 6.0, life: 0.55, up: 2.4, gravity: -12, smoke: '#6a6a62', shockR: 4.0 },
+  { speed: 5.5, life: 0.6, up: 2.6, gravity: -5, smoke: '#3a3a5a', shockR: 4.2 },
+];
+
 export { applyBattleAction } from './actions.js';
 
 // Sim emits projectile:fire while stepping, before the mesh sync below has
@@ -142,10 +157,10 @@ export function attachBattleView(game, sim, fx, opts = {}) {
     sc.ttl = 9;
   }
 
-  function burstAt(px, z, color, count, label, labelColor) {
+  function burstAt(px, z, color, count, label, labelColor, profile = {}) {
     if (!fx || !fx.burst) return;
     const mx = toMeters(px);
-    fx.burst(mx, 1.2, z || 0, { color, count });
+    fx.burst(mx, 1.2, z || 0, { color, count, ...profile });
     if (label !== undefined && fx.damageNumber) {
       fx.damageNumber(mx, 2.4, z || 0, String(label), labelColor || '#ffd34d');
     }
@@ -167,8 +182,13 @@ export function attachBattleView(game, sim, fx, opts = {}) {
         try {
           tm.tm?.muzzle?.getWorldPosition(_muzzle);
           if (fx?.burst) {
-            fx.burst(_muzzle.x, _muzzle.y, _muzzle.z, { color: 0xffd98a, count: 8, speed: 3, life: 0.35 });
-            fx.burst(_muzzle.x, _muzzle.y, _muzzle.z, { color: 0x8a8a8a, count: 5, speed: 1.2, life: 0.9, up: 1.2 });
+            const age = src.ageIndex ?? sim.currentAge;
+            const profile = IMPACT_FX[age] || IMPACT_FX[0];
+            const muzzleColor = [0xffb347, 0xffe9b0, 0xffd27a, 0xffb347, 0x66ffff][age];
+            fx.burst(_muzzle.x, _muzzle.y, _muzzle.z,
+              { color: muzzleColor, count: 8, speed: 3, life: 0.35, smoke: profile.smoke });
+            fx.burst(_muzzle.x, _muzzle.y, _muzzle.z,
+              { color: 0x8a8a8a, smokeColor: profile.smoke, count: 5, speed: 1.2, life: 0.9, up: 1.2 });
           }
         } catch { /* cosmetic */ }
       }
@@ -176,13 +196,13 @@ export function attachBattleView(game, sim, fx, opts = {}) {
     unsubs.push(bus.on('projectile:hit', (hit) => {
       if (!hit) return;
       if (hit.melee) {
-        // Melee clash: spark snap + dust kick at the attacker.
         const a = hit.attacker;
         if (a) {
           focusX = a.x;
           focusTtl = Math.max(focusTtl, 1.2);
-          burstAt(a.x, a.z || 0, '#ffe9a8', 10);
-          burstAt(a.x, a.z || 0, '#9a8a72', 5);
+          const profile = IMPACT_FX[a.ageIndex ?? sim.currentAge] || IMPACT_FX[0];
+          burstAt(a.x, a.z || 0, '#ffe9a8', 10, undefined, undefined, profile);
+          burstAt(a.x, a.z || 0, '#9a8a72', 5, undefined, undefined, profile);
         }
         return;
       }
@@ -193,18 +213,17 @@ export function attachBattleView(game, sim, fx, opts = {}) {
         return;
       }
       const e = hit.entity;
+      const profile = IMPACT_FX[e.ageIndex ?? sim.currentAge] || IMPACT_FX[0];
       const color = e.side === 'player' ? '#5aa0ff' : '#ff6a5a';
-      burstAt(e.x, e.z || 0, hit.special ? '#ff8800' : color, hit.special ? 30 : 10, hit.damage);
+      burstAt(e.x, e.z || 0, hit.special ? '#ff8800' : color, hit.special ? 30 : 10,
+        hit.damage, undefined, { ...profile, shockR: hit.special ? 5 : profile.shockR });
       if (e instanceof Unit) {
-        // Flesh reads wet, armor reads bright: blood mist on soft targets,
-        // a white-hot spark snap on plate, siege and heroes.
         const plated = e.isHero || e.type === 'armored' || e.type === 'siege' || e.type === 'elite';
-        if (plated) burstAt(e.x, (e.z || 0) + 0.3, '#fff2c8', 12);
-        else burstAt(e.x, (e.z || 0) + 0.2, '#a02323', 8);
+        if (plated) burstAt(e.x, (e.z || 0) + 0.3, '#fff2c8', 12, undefined, undefined, profile);
+        else burstAt(e.x, (e.z || 0) + 0.2, '#a02323', 8, undefined, undefined, profile);
       } else {
-        // Structures take chunks: gray debris + a dust kick at the base.
-        burstAt(e.x, e.z || 0, '#8a8378', 8);
-        burstAt(e.x, e.z || 0, '#5a5148', 5);
+        burstAt(e.x, e.z || 0, '#8a8378', 8, undefined, undefined, profile);
+        burstAt(e.x, e.z || 0, '#5a5148', 5, undefined, undefined, profile);
       }
       if (hit.special || (hit.damage !== undefined && hit.damage >= 80)) {
         hitStop = Math.max(hitStop, 0.06);
@@ -214,11 +233,12 @@ export function attachBattleView(game, sim, fx, opts = {}) {
       if (!e) return;
       focusX = e.x;
       focusTtl = Math.max(focusTtl, 2.5);
-      if (e.maxHp >= 1200) { shake(0.22, 0.35); hitStop = Math.max(hitStop, 0.09); } // heavy deaths thump
+      if (e.maxHp >= 1200) { shake(0.22, 0.35); hitStop = Math.max(hitStop, 0.09); }
+      const profile = DEATH_FX[e.ageIndex ?? sim.currentAge] || DEATH_FX[0];
       const color = e.side === 'player' ? '#4a8af4' : '#f44a4a';
-      burstAt(e.x, e.z || 0, color, 22);
+      burstAt(e.x, e.z || 0, color, 22, undefined, undefined, profile);
       if (e instanceof Unit) {
-        burstAt(e.x, (e.z || 0) + 0.3, '#ffe98a', 6);
+        burstAt(e.x, (e.z || 0) + 0.3, '#ffe98a', 6, undefined, undefined, profile);
         goldAgg.add(e.side, e.goldReward, toMeters(e.x), e.z || 0);
       }
     }));
@@ -234,6 +254,7 @@ export function attachBattleView(game, sim, fx, opts = {}) {
     unsubs.push(bus.on('special:activate', (evt = {}) => {
       const { side, ageIndex } = evt;
       const sfx = SPECIAL_FX[ageIndex] || SPECIAL_FX[0];
+      const profile = IMPACT_FX[ageIndex] || IMPACT_FX[0];
       shake(0.45, 0.7);
       const enemyHalf = side === 'player';
       // Telegraph: warning rings over the strike zone plus a horn, then the
@@ -254,7 +275,8 @@ export function attachBattleView(game, sim, fx, opts = {}) {
           : CONFIG.WORLD.WIDTH * (0.05 + Math.random() * 0.4);
         specialTimers.push(setTimeout(() => {
           const pz = (Math.random() * 2 - 1) * 1.6;
-          burstAt(px, pz, i % 2 ? sfx.colors[0] : sfx.colors[1], sfx.count);
+          burstAt(px, pz, i % 2 ? sfx.colors[0] : sfx.colors[1], sfx.count,
+            undefined, undefined, { ...profile, shockR: 6 });
           scorchAt(px, pz);
         }, i * sfx.stagger));
       }

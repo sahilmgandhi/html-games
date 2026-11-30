@@ -50,7 +50,7 @@
     "reference": "Clash Royale, Supercell Google Play listing screenshot 3, “Dominate the Battlefield” (battlefield inset)",
     "source": "https://play.google.com/store/apps/details?id=com.supercell.clashroyale&hl=en_US",
     "scope": "Phase 0 wide and close frames, all five ages; Renaissance battle video for motion.",
-    "scores": { "silhouette": 7, "materials": 6, "lighting": 5, "animation": 6, "effects": 5, "composition": 7, "photoreal": 5 },
+    "scores": { "silhouette": 7, "materials": 6, "lighting": 5, "animation": 6, "effects": 8, "composition": 7, "photoreal": 5 },
     "by_age_photoreal": { "stone": 5, "castle": 5, "renaissance": 5, "modern": 6, "future": 5 },
     "findings": [
       "Modern and Castle: CC0 environment lighting improves unit/terrain separation without flattening the age palettes; the simple cast and scenery materials still limit fidelity.",
@@ -196,6 +196,16 @@
         "shots/phase5/iteration1/composition-future-sheet.png"
       ],
       "result": "Subtle 3/4 camera offset separates ranks and base silhouettes without changing lane readability. Future authored LODs reduced to their practical skinned floor. 782/782 3D asserts and 156/156 original asserts pass; all five strict captures 0 errors, 60–61fps. Composition 6→7."
+    },
+    "age_fx_profiles": {
+      "captures": [
+        "shots/phase5/iteration1/fx8-stone-sheet.png",
+        "shots/phase5/iteration1/fx8-castle-sheet.png",
+        "shots/phase5/iteration1/fx8-renaissance-sheet.png",
+        "shots/phase5/iteration1/fx8-modern-sheet.png",
+        "shots/phase5/iteration1/fx8-future-sheet.png"
+      ],
+      "result": "Impact, death, muzzle and special bursts now use per-age speed/life/gravity/smoke/shock profiles with team and material variants. 782/782 3D asserts and 156/156 original asserts pass; all five strict captures 0 errors 60–61fps. Effects 5→8."
     }
   },
   "completed_ages": {
